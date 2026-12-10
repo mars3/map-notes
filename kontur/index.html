@@ -600,6 +600,7 @@ const ui = {
   ai: { busy: false, q: '', answer: '', error: '', sources: [], found: [] },
 };
 // Маршрут храним в памяти: во встроенных превью (sandbox/srcdoc) история и переход по якорям запрещены
+const inFrame = (() => { try { return window.self !== window.top; } catch { return true; } })();
 let curHash = (() => { try { return location.hash; } catch { return ''; } })();
 function route() {
   const h = curHash.replace(/^#/, '');
@@ -612,10 +613,11 @@ function route() {
 function href(boardId, v = 'kanban', c = '') { return `#/b/${encodeURIComponent(boardId)}?v=${v}${c ? `&c=${encodeURIComponent(c)}` : ''}`; }
 function go(hash, replace) {
   curHash = hash;
-  try { history[replace ? 'replaceState' : 'pushState'](null, '', hash); } catch { /* нет доступа к истории — работаем без неё */ }
+  // Во встроенном окне (превью) адрес и историю не трогаем вовсе: ими управляет страница-хозяин
+  if (!inFrame) try { history[replace ? 'replaceState' : 'pushState'](null, '', hash); } catch { /* нет доступа к истории */ }
   render();
 }
-const syncHash = () => { try { curHash = location.hash; } catch { /* sandbox */ } render(); };
+const syncHash = () => { if (inFrame) return; try { curHash = location.hash; } catch { /* sandbox */ } render(); };
 addEventListener('hashchange', syncHash);
 addEventListener('popstate', syncHash);
 
@@ -624,6 +626,17 @@ const $app = document.getElementById('app');
 let ctx = null; // текущая доска, представление и отфильтрованные карточки
 
 function render() {
+  try { renderUnsafe(); } catch (err) { report(err); }
+}
+/** Показать настоящую причину сбоя (во встроенном окне консоль видит лишь «Script error.»). */
+function report(err) {
+  const msg = err && (err.message || err.reason?.message || String(err.reason || err));
+  console.error('[Контур]', err?.error || err?.reason || err);
+  try { toast(`Ошибка: ${msg}`); } catch { /* ignore */ }
+}
+addEventListener('error', (e) => report(e.error || e));
+addEventListener('unhandledrejection', (e) => report(e.reason || e));
+function renderUnsafe() {
   const focus = grabFocus(), scroll = grabScroll($app);
   const r = route();
   if (r.home) { ctx = null; $app.innerHTML = topBar() + homePage(); document.title = 'Контур'; }
@@ -678,10 +691,10 @@ function confirmBox(msg, ok = 'Да') {
     box.querySelector('[data-c="1"]').focus();
   });
 }
-function toast(msg) {
+function toast(msg, ms = /^Ошибка/.test(msg) ? 8000 : 2600) {
   const el = document.getElementById('toast');
   el.innerHTML = `<div class="toast glass">${esc(msg)}</div>`;
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.innerHTML = ''; }, 2600);
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.innerHTML = ''; }, ms);
 }
 
 /* ═════════════ Shell ═════════════ */
@@ -901,7 +914,7 @@ function calendarView({ cards, today }) {
   const lead = (new Date(Date.UTC(y, m, 1, 12)).getUTCDay() + 6) % 7;
   const days = new Date(Date.UTC(y, m + 1, 0, 12)).getUTCDate();
   const byDay = {};
-  cards.forEach((c) => { if (c.due) (byDay[c.due] ||= []).push(c); });
+  cards.forEach((c) => { if (c.due) (byDay[c.due] = byDay[c.due] || []).push(c); });
   const cells = [...Array(lead).fill(0), ...Array.from({ length: days }, (_, i) => i + 1)];
   while (cells.length % 7) cells.push(0);
   const picked = byDay[sel] || [];
