@@ -402,6 +402,27 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--tint);flex:none}
 /* FAB + toast */
 .fab{position:fixed;z-index:34;right:16px;bottom:calc(88px + var(--safe-b));width:56px;height:56px;border-radius:50%;display:none}
 @media (max-width:720px){.fab{display:inline-flex}}
+.map{position:relative;height:min(64dvh,560px);overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;background:var(--glass-lite)}
+.map:active{cursor:grabbing}
+.map.placing{cursor:crosshair;outline:2.5px solid var(--tint);outline-offset:2px}
+.map-layer{position:absolute;inset:0;transform-origin:50% 50%;will-change:transform}
+.tile{position:absolute;width:256px;height:256px;max-width:none;pointer-events:none;-webkit-user-drag:none}
+.mk{position:absolute;transform:translate(-14px,-50%);display:flex;align-items:center;gap:6px;max-width:180px;padding:5px 11px 5px 7px;border-radius:999px;font-size:12px;font-weight:650;
+  background:var(--glass-strong);-webkit-backdrop-filter:blur(12px) saturate(180%);backdrop-filter:blur(12px) saturate(180%);border:1px solid var(--glass-border);box-shadow:inset 0 1px 0 var(--edge),var(--shadow-sm);white-space:nowrap;transition:transform .15s var(--ease)}
+.mk:hover{transform:translate(-14px,-50%) scale(1.05);z-index:3}
+.mk::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--tint);box-shadow:0 0 0 3px var(--tint-soft);flex:none}
+.mk span{overflow:hidden;text-overflow:ellipsis}
+.mk.late::before{background:var(--danger)}
+.mk.done{opacity:.6}
+.mk.on{outline:2px solid var(--tint)}
+.map-zoom{position:absolute;left:10px;top:10px;display:grid;gap:6px;z-index:4}
+.map-zoom .btn{background:var(--glass-strong)}
+.map-attr{position:absolute;right:8px;bottom:6px;z-index:4;font-size:10.5px;padding:2px 8px;border-radius:999px;background:var(--glass-strong);color:var(--muted);pointer-events:none}
+.map-fail{position:absolute;z-index:4;left:62px;top:10px;max-width:min(300px,calc(100% - 70px));padding:10px 14px;font-size:12.5px;border-radius:var(--r-md);pointer-events:none}
+.map-fail[hidden]{display:none}
+.map-bases{margin-bottom:12px}
+.geo-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 8px 8px 12px;border-radius:var(--r-md)}
+.geo-row .small{display:flex;align-items:center;gap:6px}
 .confirm{position:fixed;z-index:111;left:50%;top:50%;transform:translate(-50%,-50%);width:min(380px,calc(100vw - 32px));padding:22px;border-radius:var(--r-xl);background:var(--glass-strong);animation:fade .2s}
 .confirm p{font-size:15.5px;font-weight:560;line-height:1.45}
 .confirm-act{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
@@ -598,6 +619,7 @@ const ui = {
   boardId: null, f: { q: '', who: '', late: false, guest: false },
   side: 'ask', sideOpen: false, cal: null, star: null, renaming: null,
   ai: { busy: false, q: '', answer: '', error: '', sources: [], found: [] },
+  map: null, placing: null,
 };
 // Маршрут храним в памяти: во встроенных превью (sandbox/srcdoc) история и переход по якорям запрещены
 const inFrame = (() => { try { return window.self !== window.top; } catch { return true; } })();
@@ -650,7 +672,7 @@ function renderUnsafe() {
       document.title = `${b.title} · Контур`;
     }
   }
-  putScroll($app, scroll); putFocus(focus);
+  putScroll($app, scroll); putFocus(focus); drawMap();
   const af = $app.querySelector('[data-autofocus]'); if (af && !focus) { af.focus(); af.select?.(); }
 }
 const REGIONS = { view: () => viewHTML(), side: () => sideHTML(), 'home-body': () => homeBody(), meter: () => meterHTML() };
@@ -659,6 +681,7 @@ function refresh(id) {
   const focus = grabFocus(), scroll = grabScroll(el);
   el.innerHTML = REGIONS[id]();
   putScroll(el, scroll); putFocus(focus);
+  if (id === 'view') drawMap();
 }
 function grabFocus() {
   const a = document.activeElement;
@@ -673,7 +696,7 @@ function putFocus(f) {
 function grabScroll(root) { const m = {}; root.querySelectorAll('[data-scroll]').forEach((el) => { m[el.dataset.scroll] = [el.scrollLeft, el.scrollTop]; }); return m; }
 function putScroll(root, m) { root.querySelectorAll('[data-scroll]').forEach((el) => { const v = m[el.dataset.scroll]; if (v) { el.scrollLeft = v[0]; el.scrollTop = v[1]; } }); }
 function resetBoardUi(id) {
-  ui.boardId = id; ui.f = { q: '', who: '', late: false, guest: false }; ui.star = null; ui.renaming = null; ui.sideOpen = false;
+  ui.boardId = id; ui.f = { q: '', who: '', late: false, guest: false }; ui.star = null; ui.renaming = null; ui.sideOpen = false; ui.map = null; ui.placing = null;
   ui.ai = { busy: false, q: '', answer: '', error: '', sources: [], found: [] };
   const t = new Date(); ui.cal = { y: t.getFullYear(), m: t.getMonth(), sel: iso(t) };
 }
@@ -848,7 +871,7 @@ function viewHTML() {
     case 'canvas': return canvasView(p);
     case 'stars': return starsView(p);
     case 'volume': return b.kind === 'notes' ? `<p class="glass empty">У заметок нет модели. Связи смотрите в созвездиях.</p>` : b.kind === 'street' ? streetView(p) : modelView(p);
-    case 'site': return b.kind === 'notes' ? `<p class="glass empty">У заметок нет участка.</p>` : b.kind === 'street' ? streetView(p) : siteView(p);
+    case 'site': return siteMapView(p);
     default: return kanbanView(p);
   }
 }
@@ -1033,6 +1056,146 @@ function siteView({ cards }) {
     ${pinMark(96, 210, 'entry', 'Вход', cards)}${pinMark(540, 369, 'canal', 'Арык', cards)}
   </svg></div>${pinGroups('project', cards)}`;
 }
+/* — Map (настоящая карта: схема / спутник / план) — */
+const GEO = { // демонстрационные координаты: Туркестан, у буферной зоны
+  center: [43.2925, 68.2705],
+  project: { a: [43.28985, 68.26835], b: [43.28992, 68.26945], yard: [43.28932, 68.2689], entry: [43.28962, 68.26775], canal: [43.2888, 68.269] },
+  street: { bay: [43.2956, 68.2642], pave: [43.2952, 68.2656], light: [43.2959, 68.263] },
+};
+const TILE = 256;
+const tileUrl = (base, z, x, y) => base === 'sat'
+  ? `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`
+  : `https://${'abcd'[(x + y) % 4]}.basemaps.cartocdn.com/${matchMedia('(prefers-color-scheme: dark)').matches ? 'dark_all' : 'rastertiles/voyager'}/${z}/${x}/${y}.png`;
+const ATTR = { scheme: '© OpenStreetMap · © CARTO', sat: '© Esri, Maxar, Earthstar Geographics' };
+const toPx = (lat, lng, z) => { const s = TILE * 2 ** z, r = Math.sin((lat * Math.PI) / 180); return [((lng + 180) / 360) * s, (0.5 - Math.log((1 + r) / (1 - r)) / (4 * Math.PI)) * s]; };
+const toGeo = (x, y, z) => { const s = TILE * 2 ** z; return [(Math.atan(Math.sinh(Math.PI * (1 - (2 * y) / s))) * 180) / Math.PI, (x / s) * 360 - 180]; };
+const cardGeo = (b, c) => c.geo || (c.pin && GEO[b.kind] && GEO[b.kind][c.pin]) || null;
+
+function mapState(b) {
+  if (!ui.map) {
+    const pts = b.cards.map((c) => cardGeo(b, c)).filter(Boolean);
+    const avg = (i) => pts.reduce((a, p) => a + p[i], 0) / pts.length;
+    ui.map = { lat: pts.length ? avg(0) : GEO.center[0], lng: pts.length ? avg(1) : GEO.center[1], z: pts.length ? 18 : 15, base: 'scheme' };
+  }
+  return ui.map;
+}
+function siteMapView({ b, cards, locked }) {
+  const m = mapState(b), hasPlan = b.kind !== 'notes';
+  if (m.base === 'plan' && !hasPlan) m.base = 'scheme';
+  const bases = [['scheme', 'Схема'], ['sat', 'Спутник']].concat(hasPlan ? [['plan', 'План']] : []);
+  const seg = `<div class="seg map-bases" role="tablist" aria-label="Подложка">${bases.map(([k, n]) =>
+    `<button type="button" role="tab" data-act="map-base" data-id="${k}" aria-selected="${m.base === k}">${n}</button>`).join('')}</div>`;
+  if (m.base === 'plan') return seg + (b.kind === 'street' ? streetView({ cards }) : siteView({ cards }));
+  const loose = cards.filter((c) => !cardGeo(b, c)), placed = cards.length - loose.length;
+  const placing = ui.placing && b.cards.find((c) => c.id === ui.placing);
+  return `${seg}
+    ${placing ? `<div class="banner glass" style="margin:0 0 12px">${icon('site')}<span style="flex:1">Коснитесь карты, чтобы поставить «${esc(placing.title)}».</span><button class="btn sm" type="button" data-act="place-cancel">Отмена</button></div>` : ''}
+    <div class="map glass${placing ? ' placing' : ''}" id="map" role="application" aria-label="Карта: тяните, чтобы сдвинуть; колесо или два пальца — масштаб">
+      <div class="map-layer" id="map-layer"></div>
+      <div class="map-zoom">
+        <button class="btn icon sm" type="button" data-act="map-zoom" data-id="1" aria-label="Приблизить">${icon('plus', 16)}</button>
+        <button class="btn icon sm" type="button" data-act="map-zoom" data-id="-1" aria-label="Отдалить">${icon('minus', 16)}</button>
+        <button class="btn icon sm" type="button" data-act="map-fit" aria-label="Показать все карточки">${icon('site', 16)}</button>
+      </div>
+      <p class="map-attr">${ATTR[m.base]}</p>
+      <p class="map-fail glass" hidden>Подложка не загрузилась — нет сети или её блокирует окно просмотра. Метки и «План» работают.</p>
+    </div>
+    <p class="note">На карте: ${placed}.${loose.length ? ` Без места: ${loose.length}.` : ''}</p>
+    ${loose.length && !locked ? `<div class="groups"><div class="group lite"><h4><span>Без места — нажмите, затем коснитесь карты</span><span class="num">${loose.length}</span></h4>${loose.map((c) =>
+      `<button type="button" data-act="place-card" data-id="${c.id}">${esc(c.title)}</button>`).join('')}</div></div>` : ''}`;
+}
+function drawMap() {
+  const el = document.getElementById('map'); if (!el || !ctx || !ui.map) return;
+  const m = ui.map, b = ctx.b, W = el.clientWidth, H = el.clientHeight, n = 2 ** m.z, today = iso();
+  const [cx, cy] = toPx(m.lat, m.lng, m.z), x0 = cx - W / 2, y0 = cy - H / 2;
+  let html = '', tiles = 0;
+  for (let tx = Math.floor(x0 / TILE); tx <= Math.floor((x0 + W) / TILE); tx++) {
+    for (let ty = Math.max(0, Math.floor(y0 / TILE)); ty <= Math.min(n - 1, Math.floor((y0 + H) / TILE)); ty++) {
+      tiles++;
+      html += `<img class="tile" alt="" draggable="false" src="${tileUrl(m.base, m.z, ((tx % n) + n) % n, ty)}" style="left:${tx * TILE - x0}px;top:${ty * TILE - y0}px">`;
+    }
+  }
+  const seen = {};
+  for (const c of ctx.cards) {
+    const g = cardGeo(b, c); if (!g) continue;
+    let [px, py] = toPx(g[0], g[1], m.z); px -= x0; py -= y0;
+    const k = `${Math.round(px / 8)}:${Math.round(py / 8)}`, i = (seen[k] = (seen[k] ?? -1) + 1);
+    if (i) { const a = i * 2.4, r = 18 + 6 * i; px += Math.cos(a) * r; py += Math.sin(a) * r; } // разводим совпадающие точки
+    if (px < -60 || px > W + 60 || py < -20 || py > H + 60) continue;
+    html += `<button type="button" class="mk${c.done ? ' done' : ''}${isLate(c, today) ? ' late' : ''}${c.id === ui.placing ? ' on' : ''}" data-act="open-card" data-id="${c.id}"
+      style="left:${px.toFixed(1)}px;top:${py.toFixed(1)}px" aria-label="${esc(c.title)}"><span>${esc(c.title)}</span></button>`;
+  }
+  const layer = el.querySelector('#map-layer');
+  layer.style.transform = ''; layer.innerHTML = html;
+  if (!el.dataset.bound) { // ошибки загрузки тайлов: показываем подсказку, если не пришло ничего
+    el.dataset.bound = '1'; let ok = 0, bad = 0;
+    el.addEventListener('load', (e) => { if (e.target.classList?.contains('tile')) { ok++; el.querySelector('.map-fail').hidden = true; } }, true);
+    el.addEventListener('error', (e) => { if (e.target.classList?.contains('tile')) { bad++; if (!ok && bad >= Math.min(tiles, 4)) el.querySelector('.map-fail').hidden = false; } }, true);
+  }
+}
+function mapZoom(dz, clientX, clientY) {
+  const el = document.getElementById('map'), m = ui.map; if (!el || !m) return;
+  const z = Math.min(19, Math.max(3, m.z + dz)); if (z === m.z) return;
+  const r = el.getBoundingClientRect();
+  const px = (clientX ?? r.left + r.width / 2) - r.left - r.width / 2, py = (clientY ?? r.top + r.height / 2) - r.top - r.height / 2;
+  const [cx, cy] = toPx(m.lat, m.lng, m.z), f = 2 ** (z - m.z);
+  [m.lat, m.lng] = toGeo((cx + px) * f - px, (cy + py) * f - py, z); m.z = z;
+  drawMap();
+}
+function mapPointGeo(el, clientX, clientY) {
+  const m = ui.map, r = el.getBoundingClientRect(), [cx, cy] = toPx(m.lat, m.lng, m.z);
+  return toGeo(cx + clientX - r.left - r.width / 2, cy + clientY - r.top - r.height / 2, m.z).map((v) => Math.round(v * 1e6) / 1e6);
+}
+// Жесты карты: перетаскивание, щипок, колесо, касание для размещения карточки
+const mapPtrs = new Map();
+let mapPan = null, wheelLock = 0;
+const ptrDist = () => { const [a, b] = [...mapPtrs.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); };
+document.addEventListener('pointerdown', (e) => {
+  const el = e.target.closest('#map');
+  if (!el || e.button > 0 || e.target.closest('.map-zoom,.mk,.map-fail')) return;
+  mapPtrs.set(e.pointerId, [e.clientX, e.clientY]);
+  if (mapPtrs.size === 1) mapPan = { el, x0: e.clientX, y0: e.clientY, dx: 0, dy: 0, s: 1, moved: false, pinch: false };
+  else if (mapPan && mapPtrs.size === 2) { mapPan.pinch = true; mapPan.d0 = ptrDist(); }
+  try { el.setPointerCapture(e.pointerId); } catch { /* ignore */ }
+});
+document.addEventListener('pointermove', (e) => {
+  if (!mapPan || !mapPtrs.has(e.pointerId)) return;
+  mapPtrs.set(e.pointerId, [e.clientX, e.clientY]);
+  if (mapPtrs.size >= 2) mapPan.s = ptrDist() / mapPan.d0;
+  else if (!mapPan.pinch) { mapPan.dx = e.clientX - mapPan.x0; mapPan.dy = e.clientY - mapPan.y0; }
+  if (Math.hypot(mapPan.dx, mapPan.dy) > 5 || Math.abs(mapPan.s - 1) > 0.05) mapPan.moved = true;
+  const layer = mapPan.el.querySelector('#map-layer');
+  if (layer) layer.style.transform = `translate(${mapPan.dx}px,${mapPan.dy}px) scale(${mapPan.s})`;
+});
+function mapPointerEnd(e) {
+  if (!mapPtrs.delete(e.pointerId) || !mapPan || mapPtrs.size) return;
+  const p = mapPan; mapPan = null;
+  const m = ui.map; if (!m) return;
+  if (p.moved) {
+    lastDragEnd = Date.now();
+    const [cx, cy] = toPx(m.lat, m.lng, m.z);
+    [m.lat, m.lng] = toGeo(cx - p.dx, cy - p.dy, m.z);
+    const dz = Math.round(Math.log2(p.s));
+    if (dz) m.z = Math.min(19, Math.max(3, m.z + dz));
+    drawMap();
+  } else if (e.type === 'pointerup' && ui.placing && ctx) {
+    const id = ui.placing, geo = mapPointGeo(p.el, e.clientX, e.clientY);
+    ui.placing = null; lastDragEnd = Date.now();
+    commit(() => A.updateCard(ctx.b, id, { geo }), 'view');
+    toast('Карточка на карте');
+  }
+}
+document.addEventListener('pointerup', mapPointerEnd);
+document.addEventListener('pointercancel', mapPointerEnd);
+document.addEventListener('wheel', (e) => {
+  if (!e.target.closest || !e.target.closest('#map')) return;
+  e.preventDefault();
+  const now = Date.now(); if (now - wheelLock < 140 || Math.abs(e.deltaY) < 2) return;
+  wheelLock = now; mapZoom(e.deltaY < 0 ? 1 : -1, e.clientX, e.clientY);
+}, { passive: false });
+let resizeTimer = 0;
+addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(drawMap, 120); });
+
 function streetView({ cards }) {
   const blocks = [[40, 70, 70, 140], [120, 40, 54, 170], [186, 90, 90, 120], [288, 50, 60, 160], [360, 80, 100, 130], [472, 46, 80, 164]];
   return `<div class="figure glass"><svg viewBox="0 0 640 280" role="img" aria-label="Развёртка улицы">
@@ -1131,6 +1294,10 @@ function sheetHTML() {
         <label class="lbl">Приоритет<select class="field" id="cf-prio" data-field="priority" ${dis}>${Object.entries(PRIO).map(([k, v]) => opt(k, v, c.priority)).join('')}</select></label>
         ${pins.length ? `<label class="lbl">Точка на модели<select class="field" id="cf-pin" data-field="pin" ${dis}>${opt('', 'не привязана', c.pin ?? '')}${pins.map(([k, v]) => opt(k, v, c.pin)).join('')}</select></label>` : ''}
       </div>
+      ${(() => { const g = cardGeo(b, c); return `<div class="geo-row lite"><span class="small" style="flex:1">${icon('site', 16)} ${c.geo ? 'Стоит на карте' : g ? 'На карте по точке модели' : 'Не на карте'}</span>
+        ${g ? `<button class="btn sm" type="button" data-act="show-on-map" data-id="${c.id}">Показать</button>` : ''}
+        ${L ? '' : `<button class="btn sm" type="button" data-act="place-card" data-id="${c.id}">${g ? 'Переставить' : 'Указать на карте'}</button>`}
+        ${!L && c.geo ? `<button class="btn ghost sm" type="button" data-act="unplace" aria-label="Убрать с карты">${icon('close', 15)}</button>` : ''}</div>`; })()}
       <div><h3 style="margin-bottom:8px">Метки</h3>
         <div class="labels">${b.labels.map((l) => `<button type="button" style="--h:${hue(l.id)}" data-act="label" data-id="${l.id}" aria-pressed="${c.labelIds.includes(l.id)}" ${dis}>${esc(l.name)}</button>`).join('') || '<span class="small muted">Меток на доске нет.</span>'}</div>
         ${L ? '' : `<form class="inline" style="margin-top:8px" data-form="add-label"><input class="field" id="cf-label" name="v" placeholder="Новая метка" aria-label="Новая метка" maxlength="40"><button class="btn" type="submit">Метка</button></form>`}
@@ -1207,6 +1374,13 @@ const CLICK = {
   'cal-day': (el) => { ui.cal.sel = el.dataset.id; refresh('view'); },
   star: (el) => { ui.star = ui.star === el.dataset.id ? null : el.dataset.id; refresh('view'); },
   pin: (el) => { const c = ctx.cards.find((x) => x.pin === el.dataset.id); c ? openCard(c.id) : toast('К этой точке карточек не привязано'); },
+  'map-base': (el) => { ui.map.base = el.dataset.id; refresh('view'); },
+  'map-zoom': (el) => mapZoom(Number(el.dataset.id)),
+  'map-fit': () => { const base = ui.map?.base; ui.map = null; mapState(ctx.b).base = base || 'scheme'; refresh('view'); },
+  'place-card': (el) => { ui.placing = el.dataset.id; mapState(ctx.b); if (ui.map.base === 'plan') ui.map.base = 'scheme'; setView('site', ''); },
+  'place-cancel': () => { ui.placing = null; refresh('view'); },
+  'show-on-map': (el) => { const c = ctx.b.cards.find((x) => x.id === el.dataset.id), g = c && cardGeo(ctx.b, c); if (!g) return; const m = mapState(ctx.b); if (m.base === 'plan') m.base = 'scheme'; Object.assign(m, { lat: g[0], lng: g[1], z: Math.max(m.z, 18) }); setView('site', ''); },
+  unplace: () => commit(() => A.updateCard(ctx.b, ctx.cardId, { geo: null })),
   'side-tab': (el) => { ui.side = el.dataset.id; refresh('side'); },
   ask: (el) => ask(el.dataset.q),
   file: (el) => { const f = S.files.find((x) => x.id === el.dataset.id); if (f) go(href(ctx.b.id, f.kind === 'ifc' ? 'volume' : ctx.view, f.cardId || ''), true); },
