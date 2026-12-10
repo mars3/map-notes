@@ -5,49 +5,35 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>regime</title>
 <meta name="description" content="Проектная доска и второй мозг: доски, карточки, сроки, связи, модель и карта.">
-<meta name="theme-color" content="#eef1ee" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0c1113" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0c0f22">
+<meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230f6e62'/%3E%3Crect x='6.5' y='6.5' width='19' height='19' rx='3' fill='none' stroke='%23fff' stroke-width='2'/%3E%3Crect x='12' y='12' width='8' height='8' rx='1.5' fill='%23fff'/%3E%3C/svg%3E">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23f0464f'/%3E%3Crect x='6.5' y='6.5' width='19' height='19' rx='3' fill='none' stroke='%23fff' stroke-width='2'/%3E%3Crect x='12' y='12' width='8' height='8' rx='1.5' fill='%23fff'/%3E%3C/svg%3E">
 <style>
 /* ───────────── Tokens ───────────── */
 :root{
-  color-scheme: light dark;
-  --tint:#0f6e62; --tint-hi:#17a08d; --tint-soft:rgba(15,110,98,.14);
-  --text:#1b1a17; --muted:#5f5a52; --faint:#8b857b;
-  --danger:#c2412d; --warn:#b7791f; --ok:#2f855a;
-  --bg:#e9eeec;
-  --glass:rgba(255,255,255,.46);
-  --glass-strong:rgba(255,255,255,.72);
-  --glass-lite:rgba(255,255,255,.62);
-  --glass-border:rgba(255,255,255,.7);
-  --edge:rgba(255,255,255,.95);
-  --hair:rgba(30,28,24,.09);
-  --shadow:0 18px 40px -18px rgba(24,32,30,.28),0 3px 10px -2px rgba(24,32,30,.08);
-  --shadow-sm:0 6px 16px -8px rgba(24,32,30,.25),0 1px 2px rgba(24,32,30,.06);
-  --blur:blur(24px) saturate(185%);
-  --r-xl:30px; --r-lg:24px; --r-md:18px; --r-sm:13px;
+  /* Палитра «iOS · ночное стекло»: тёмно-синий фон, бордовые и сине-бирюзовые переливы, дымчатое стекло, красный акцент */
+  color-scheme: dark;
+  --tint:#f0464f; --tint-hi:#ff6a71; --tint-soft:rgba(240,70,79,.22); --on-tint:#fff;
+  --text:#f4f5fa; --muted:rgba(226,230,245,.66); --faint:rgba(210,216,238,.42);
+  --data:#c9cff6; --data-hi:#f4f5ff; --data-soft:rgba(201,207,246,.14);
+  --danger:#ff6b6b; --warn:#ffb454; --ok:#5fd4a0;
+  --bg:#0c0f22;
+  --glass:rgba(118,128,172,.20);
+  --glass-strong:rgba(150,160,200,.30);
+  --glass-lite:rgba(190,200,240,.10);
+  --glass-border:rgba(255,255,255,.16);
+  --edge:rgba(255,255,255,.30);
+  --hair:rgba(255,255,255,.10);
+  --shadow:0 24px 48px -20px rgba(4,5,18,.75),0 3px 10px -2px rgba(4,5,18,.4);
+  --shadow-sm:0 8px 18px -10px rgba(4,5,18,.7);
+  --blur:blur(28px) saturate(170%);
+  --r-xl:34px; --r-lg:28px; --r-md:20px; --r-sm:14px;
   --ease:cubic-bezier(.2,.8,.2,1);
   --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable","Segoe UI",Manrope,Roboto,system-ui,sans-serif;
   --font-display:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;
   --safe-b:env(safe-area-inset-bottom,0px);
-}
-@media (prefers-color-scheme: dark){
-  :root{
-    --tint:#3cc4ae; --tint-hi:#6fe0cc; --tint-soft:rgba(60,196,174,.16);
-    --text:#f1efea; --muted:#b2aca2; --faint:#857f76;
-    --danger:#ff8a73; --warn:#f2b45a; --ok:#6fd19a;
-    --bg:#0c1113;
-    --glass:rgba(34,40,44,.46);
-    --glass-strong:rgba(40,47,52,.78);
-    --glass-lite:rgba(255,255,255,.07);
-    --glass-border:rgba(255,255,255,.13);
-    --edge:rgba(255,255,255,.22);
-    --hair:rgba(255,255,255,.09);
-    --shadow:0 20px 44px -18px rgba(0,0,0,.65),0 3px 10px -2px rgba(0,0,0,.35);
-    --shadow-sm:0 6px 16px -8px rgba(0,0,0,.6);
-  }
 }
 @media (prefers-reduced-transparency: reduce){
   :root{--glass:var(--glass-strong);--blur:none}
@@ -75,21 +61,16 @@ svg{flex:none}
 /* Ambient backdrop the glass refracts */
 .ambient{position:fixed;inset:-6vmax;z-index:-1;pointer-events:none;
   background:
-    radial-gradient(42vmax 36vmax at 6% 4%,rgba(18,170,150,.55),transparent 68%),
-    radial-gradient(36vmax 32vmax at 96% 2%,rgba(255,170,80,.52),transparent 68%),
-    radial-gradient(44vmax 40vmax at 88% 96%,rgba(110,130,255,.45),transparent 68%),
-    radial-gradient(38vmax 32vmax at 2% 98%,rgba(250,110,130,.40),transparent 68%),
-    radial-gradient(30vmax 26vmax at 50% 55%,rgba(255,255,255,.55),transparent 70%),
+    repeating-linear-gradient(90deg,rgba(255,255,255,0) 0 5vmax,rgba(255,220,230,.045) 7vmax,rgba(255,255,255,0) 10vmax,rgba(0,0,10,.10) 13vmax,rgba(255,255,255,0) 16vmax),
+    radial-gradient(30vmax 70vmax at 12% 30%,rgba(176,52,78,.62),transparent 70%),
+    radial-gradient(26vmax 64vmax at 62% 18%,rgba(160,44,70,.50),transparent 70%),
+    radial-gradient(28vmax 60vmax at 92% 48%,rgba(150,48,74,.48),transparent 70%),
+    radial-gradient(34vmax 30vmax at 50% 56%,rgba(72,138,156,.42),transparent 70%),
+    radial-gradient(60vmax 34vmax at 40% 104%,rgba(78,82,190,.50),transparent 70%),
+    radial-gradient(40vmax 40vmax at 100% 100%,rgba(120,60,140,.35),transparent 70%),
     var(--bg);
+  filter:saturate(115%);
   animation:drift 40s var(--ease) infinite alternate}
-@media (prefers-color-scheme: dark){
-  .ambient{background:
-    radial-gradient(42vmax 36vmax at 6% 4%,rgba(18,170,150,.42),transparent 68%),
-    radial-gradient(36vmax 32vmax at 96% 2%,rgba(210,120,40,.30),transparent 68%),
-    radial-gradient(44vmax 40vmax at 88% 96%,rgba(90,100,240,.38),transparent 68%),
-    radial-gradient(38vmax 32vmax at 2% 98%,rgba(200,70,110,.28),transparent 68%),
-    var(--bg)}
-}
 @keyframes drift{to{transform:translate3d(3vmax,-2vmax,0) rotate(4deg) scale(1.06)}}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 
@@ -98,7 +79,7 @@ svg{flex:none}
   border:1px solid var(--glass-border);box-shadow:inset 0 1px 0 var(--edge),inset 0 -1px 0 rgba(255,255,255,.08),var(--shadow);border-radius:var(--r-lg)}
 .glass::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
   background:linear-gradient(150deg,rgba(255,255,255,.5) 0%,rgba(255,255,255,0) 32%,rgba(255,255,255,0) 72%,rgba(255,255,255,.14) 100%);opacity:.7}
-@media (prefers-color-scheme: dark){.glass::before{opacity:.18}}
+.glass::before{opacity:.32}
 /* Lite glass: nested surfaces, no extra blur pass (cheap to paint) */
 .lite{background:var(--glass-lite);border:1px solid var(--glass-border);box-shadow:inset 0 1px 0 var(--edge),var(--shadow-sm);border-radius:var(--r-md)}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass{background:var(--glass-strong)}}
@@ -110,6 +91,8 @@ svg{flex:none}
 .acct .sync{position:absolute;right:1px;bottom:1px;width:11px;height:11px;border-radius:50%;border:2px solid var(--glass-strong);background:transparent}
 .acct .sync.ok{background:#2fb380}.acct .sync.saving{background:#e0a43a}.acct .sync.offline{background:#8a8f98}.acct .sync.error{background:var(--danger)}
 .acct-in{flex:none}
+@media (max-width:560px){.acct-in{min-height:36px;padding:0 12px}}
+::placeholder{color:var(--faint);opacity:1}
 .auth{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px 16px}
 .auth-card{width:100%;max-width:400px;padding:28px 24px;display:grid;gap:14px;border-radius:var(--r-lg,28px)}
 .auth-brand{display:flex;align-items:center;justify-content:center;gap:10px;font-size:26px;letter-spacing:-.03em}
@@ -126,7 +109,7 @@ svg{flex:none}
 .btn:active{transform:scale(.96)}
 .btn.primary{color:#fff;border-color:rgba(255,255,255,.35);
   background:linear-gradient(180deg,var(--tint-hi),var(--tint));box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 8px 22px -8px var(--tint)}
-@media (prefers-color-scheme: dark){.btn.primary{color:#06211d}}
+
 .btn.ghost{background:transparent;border-color:transparent;box-shadow:none}
 .btn.ghost:hover{background:var(--glass-lite)}
 .btn.icon{width:44px;padding:0}
@@ -136,7 +119,7 @@ svg{flex:none}
 .chip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 13px;border-radius:999px;font-size:13px;font-weight:540;
   background:var(--glass-lite);border:1px solid var(--glass-border);transition:background .18s,color .18s}
 .chip[aria-pressed="true"]{background:var(--tint);color:#fff;border-color:transparent}
-@media (prefers-color-scheme: dark){.chip[aria-pressed="true"]{color:#06211d}}
+
 
 /* Fields */
 .field{width:100%;min-height:44px;padding:10px 14px;border-radius:var(--r-sm);border:1px solid var(--glass-border);
@@ -164,7 +147,7 @@ select.field{appearance:none;-webkit-appearance:none;padding-right:36px;
 .brand-mark{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:#fff;
   background:linear-gradient(160deg,var(--tint-hi),var(--tint));box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 4px 12px -4px var(--tint)}
 .meter{margin-left:auto;display:flex;align-items:center;gap:10px;padding:0 6px;text-align:right;line-height:1.15}
-.meter b{display:block;font-size:14px}
+.meter b{display:block;font-size:14px;white-space:nowrap}
 .meter span{font-size:11.5px;color:var(--muted)}
 .ray{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:var(--tint);background:var(--tint-soft)}
 @media (max-width:560px){.brand > span:last-child,.meter .disk{display:none}.top-in{gap:8px;padding-left:8px}}
@@ -188,14 +171,14 @@ select.field{appearance:none;-webkit-appearance:none;padding-right:36px;
 .tile{display:flex;flex-direction:column;padding:14px;text-decoration:none;border-radius:var(--r-lg);transition:transform .25s var(--ease),box-shadow .25s}
 .tile:hover{transform:translateY(-3px)}
 .tile:active{transform:scale(.985)}
-.art{height:96px;border-radius:var(--r-md);color:var(--tint);display:grid;place-items:center;overflow:hidden;
+.art{height:96px;border-radius:var(--r-md);color:var(--data);display:grid;place-items:center;overflow:hidden;
   background:linear-gradient(140deg,var(--tint-soft),transparent 70%),var(--glass-lite);border:1px solid var(--glass-border)}
 .art svg{width:100%;height:100%}
 .tile h3{margin-top:14px;font-size:20px;line-height:1.2}
 .tile p{margin-top:6px;flex:1;font-size:13.5px;color:var(--muted)}
 .tile .meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:12px;font-size:12px;color:var(--muted)}
 .bar{height:5px;border-radius:9px;background:var(--hair);overflow:hidden;margin-top:12px}
-.bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--tint-hi),var(--tint))}
+.bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--data),var(--data-hi))}
 .badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:600;background:var(--glass-lite);border:1px solid var(--glass-border)}
 .badge.late{color:var(--danger);background:color-mix(in srgb,var(--danger) 12%,transparent);border-color:transparent}
 .newboard{display:grid;gap:10px;padding:16px;border-radius:var(--r-lg);align-content:start}
@@ -277,12 +260,12 @@ details[open] summary::before{transform:rotate(90deg)}
   background:var(--glass-strong)!important;-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);rotate:2deg;scale:1.03;transition:none!important}
 .tag{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:600;
   color:hsl(var(--h) 50% 32%);background:hsla(var(--h),60%,55%,.16)}
-@media (prefers-color-scheme: dark){.tag{color:hsl(var(--h) 70% 76%);background:hsla(var(--h),60%,55%,.2)}}
+.tag{color:hsl(var(--h) 70% 76%);background:hsla(var(--h),60%,55%,.2)}
 .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
 .p-high{background:var(--warn)} .p-critical{background:var(--danger)} .p-low{background:var(--faint)}
 .due.late{color:var(--danger);font-weight:650}
 .prog{height:4px;border-radius:4px;background:var(--hair);margin-top:9px;overflow:hidden}
-.prog i{display:block;height:100%;background:var(--tint);border-radius:inherit}
+.prog i{display:block;height:100%;background:var(--data);border-radius:inherit}
 .hidden-note{display:inline-flex;align-items:center;gap:4px;margin-top:6px;font-size:11.5px;color:var(--muted)}
 .addcol{width:260px;flex:none;padding:12px;border-radius:var(--r-lg);display:grid;gap:8px;border:1.5px dashed var(--glass-border);background:transparent;box-shadow:none}
 .col-empty{padding:18px 6px;text-align:center;font-size:12.5px;color:var(--faint)}
@@ -306,7 +289,7 @@ td .open{min-height:44px;text-align:left;font-weight:560;display:flex;align-item
   background:var(--glass-lite);border:1px solid transparent;transition:background .15s}
 .day:hover{border-color:var(--glass-border)}
 .day.sel{background:var(--tint);color:#fff}
-@media (prefers-color-scheme: dark){.day.sel{color:#06211d}}
+
 .day.today:not(.sel) .dn{color:var(--tint);font-weight:800}
 .day .dots{display:flex;gap:3px;flex-wrap:wrap}
 .day .dots i{width:6px;height:6px;border-radius:50%;background:var(--tint)}
@@ -320,9 +303,9 @@ td .open{min-height:44px;text-align:left;font-weight:560;display:flex;align-item
 .g-row:last-child{border-bottom:0}
 .g-name{padding:8px 14px;font-size:13.5px;font-weight:560;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:44px}
 .g-track{position:relative;height:44px;margin-right:14px}
-.g-bar{position:absolute;top:11px;height:22px;border-radius:999px;min-width:10px;background:linear-gradient(180deg,var(--tint-hi),var(--tint));box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 4px 10px -4px var(--tint)}
+.g-bar{position:absolute;top:11px;height:22px;border-radius:999px;min-width:10px;background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(201,207,246,.34));border:1px solid rgba(255,255,255,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 6px 14px -6px rgba(4,5,18,.7)}
 .g-bar.done{opacity:.4}
-.g-bar.late{background:linear-gradient(180deg,#ff9b85,var(--danger))}
+.g-bar.late{background:linear-gradient(180deg,var(--tint-hi),var(--tint));border-color:rgba(255,160,165,.5)}
 .g-today{position:absolute;top:0;bottom:0;width:2px;background:var(--danger);opacity:.6;border-radius:2px}
 .g-scale{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);padding:10px 14px;border-bottom:1px solid var(--hair);min-width:640px}
 
@@ -407,7 +390,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--tint);flex:none}
 .labels button{min-height:34px;padding:0 12px;border-radius:999px;font-size:13px;font-weight:600;border:1.5px solid transparent;
   color:hsl(var(--h) 50% 32%);background:hsla(var(--h),60%,55%,.12)}
 .labels button[aria-pressed="true"]{border-color:hsl(var(--h) 55% 45%);background:hsla(var(--h),60%,55%,.26)}
-@media (prefers-color-scheme: dark){.labels button{color:hsl(var(--h) 70% 78%)}}
+.labels button{color:hsl(var(--h) 70% 78%)}
 @media (max-width:640px){
   .sheet{top:auto;left:0;right:0;bottom:0;width:100%;max-height:92dvh;border-radius:var(--r-xl) var(--r-xl) 0 0;animation:rise .35s var(--ease)}
   .sheet-top::before{content:"";position:absolute;left:50%;top:7px;width:38px;height:5px;border-radius:5px;background:var(--hair);transform:translateX(-50%)}
@@ -454,8 +437,8 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--tint);flex:none}
 /* ═════════════ Data ═════════════ */
 const SEED = {"meId":"mars","people":[{"id":"mars","name":"Марс","title":"ГАП","initials":"М"},{"id":"aigerim","name":"Айгерим","title":"ГИП","initials":"Ай"},{"id":"asel","name":"Асель","title":"АР","initials":"Ас"},{"id":"nurlan","name":"Нурлан","title":"КР","initials":"Н"},{"id":"daniyar","name":"Данияр","title":"BIM","initials":"Д"}],"space":"team","rays":{"team":64000,"personal":18000},"disk":{"team":"1,8 ГБ из 10 ГБ","personal":"240 МБ из 3 ГБ"},"boards":[{"id":"b-stage","space":"team","kind":"project","title":"Стадия П · Керуен","blurb":"Жилой квартал у буферной зоны, Туркестан. Две секции, двор к арыку.","archived":false,"updated":"2026-12-08","labels":[{"id":"l-ar","name":"АР"},{"id":"l-kr","name":"КР"},{"id":"l-ios","name":"ИОС"},{"id":"l-bim","name":"BIM"}],"columns":[{"id":"c-brief","title":"Бриф","order":0,"collapsed":false},{"id":"c-work","title":"В работе","order":1,"collapsed":false},{"id":"c-agree","title":"Согласование","order":2,"collapsed":false},{"id":"c-issue","title":"Замечания","order":3,"collapsed":false},{"id":"c-done","title":"Выпущено","order":4,"collapsed":false}],"cards":[{"id":"k-brief","columnId":"c-brief","title":"Задание на проектирование","body":"Стадия П. Секции А и Б, без подземного паркинга. Граница участка — по актуальной топосъёмке, не по эскизу заказчика. Соседняя застройка в буферной зоне: фиксируем высоту карниза, не «примерно как на фото».","assigneeId":"aigerim","start":"2026-11-20","due":"2026-12-12","done":false,"priority":"high","labelIds":["l-ar"],"checks":[{"id":"ck1","text":"Границы участка по топосъёмке","done":true},{"id":"ck2","text":"ТУ на тепло","done":true},{"id":"ck3","text":"Обмеры соседнего карниза","done":false}],"notes":[{"id":"n1","authorId":"mars","text":"Заказчик прислал старый кадастр. В работу не берём, пока не сверим с декабрьской съёмкой.","at":1796198400000}],"links":[],"hidden":false,"order":0,"x":48,"y":48,"pin":null,"touched":1796198400000},{"id":"k-plant","columnId":"c-brief","title":"Посадка и уклон к арыку","body":"Рельеф падает на юг, к арыку. Чистый пол входа нельзя поднимать «чтобы было сухо» — вода и так уходит. Паркинг под двором поднял бы отметку двора, от него отказались 12 ноября.","assigneeId":"mars","start":"2026-11-25","due":"2026-12-18","done":false,"priority":"normal","labelIds":["l-ar"],"checks":[],"notes":[],"links":[],"hidden":false,"order":1,"x":360,"y":60,"pin":"canal","touched":1795593600000},{"id":"k-ar","columnId":"c-work","title":"Планировки секций А и Б","body":"Секция А — жильё. Секция Б — коммерция на первом, жильё выше. Витрина в плоскости стены, без выступающего короба. Лестницы не зеркалим вслепую: инсоляция двора уже страдает от секции Б.","assigneeId":"asel","start":"2026-12-01","due":"2026-12-22","done":false,"priority":"high","labelIds":["l-ar"],"checks":[{"id":"ck4","text":"Планы 1 этажа","done":true},{"id":"ck5","text":"Типовой этаж","done":false},{"id":"ck6","text":"Разрез по входу","done":false}],"notes":[],"links":[],"hidden":false,"order":0,"x":80,"y":280,"pin":"a","touched":1796544000000},{"id":"k-shop","columnId":"c-work","title":"Секция Б, коммерция на первом","body":"Первый этаж секции Б — аренда, вход с проезда, не со двора. Вывеска позже, в коде улицы: плоскость фасада, без короба. Мокрые точки у стояка оси 2.","assigneeId":"asel","start":"2026-12-03","due":"2026-12-19","done":false,"priority":"normal","labelIds":["l-ar"],"checks":[],"notes":[],"links":[{"to":"k-ar","type":"related"}],"hidden":false,"order":1,"x":400,"y":300,"pin":"b","touched":1796544000000},{"id":"k-kr","columnId":"c-work","title":"Каркас секции А","body":"Монолит, шаг по планам АР. Балка у оси 4 пересекает воздуховод — это коллизия в сборке от 8 декабря, не «потом поправим на стройке».","assigneeId":"nurlan","start":"2026-12-04","due":"2026-12-20","done":false,"priority":"high","labelIds":["l-kr"],"checks":[],"notes":[{"id":"n2","authorId":"daniyar","text":"В IFC балка и воздуховод пересекаются на 180 мм. Карточка замечания не нужна, правка в этой.","at":1796716800000}],"links":[{"to":"k-ar","type":"depends"}],"hidden":false,"order":2,"x":700,"y":80,"pin":"a","touched":1796716800000},{"id":"k-sun","columnId":"c-work","title":"Инсоляция двора","body":"В декабре после 16:00 двор секции А в тени секции Б. Площадку не ставим в геометрический центр. Сдвигаем к восточному торцу. Считать по посадке, не по эскизу.","assigneeId":"asel","start":"2026-12-05","due":"2026-12-15","done":false,"priority":"normal","labelIds":["l-ar"],"checks":[],"notes":[],"links":[{"to":"k-plant","type":"related"},{"to":"k-ar","type":"related"}],"hidden":false,"order":3,"x":720,"y":320,"pin":"yard","touched":1796457600000},{"id":"k-ifc","columnId":"c-work","title":"Сборка IFC и коллизии","body":"Файл Керуен_масса.ifc от 8 декабря. Одна подтверждённая коллизия: балка КР и воздуховод у оси 4. В BCF ещё не выгружали. На виде «Модель» это секция А, не вся стадия.","assigneeId":"daniyar","start":"2026-12-06","due":"2026-12-11","done":false,"priority":"high","labelIds":["l-bim"],"checks":[{"id":"ck7","text":"Собрать АР + КР","done":true},{"id":"ck8","text":"Разобрать коллизию оси 4","done":false}],"notes":[],"links":[{"to":"k-ar","type":"related"},{"to":"k-kr","type":"related"}],"hidden":false,"order":4,"x":1040,"y":160,"pin":null,"touched":1796716800000},{"id":"k-heat","columnId":"c-agree","title":"ИТП и ввод тепла","body":"Тепловой пункт в секции А, у входа со двора, не на фасаде проезда. Мощность ждём из ТУ. Пока в карточке вилка, в чертёж не ставим.","assigneeId":"nurlan","start":"2026-12-02","due":"2026-12-09","done":false,"priority":"normal","labelIds":["l-ios"],"checks":[],"notes":[],"links":[{"to":"k-brief","type":"depends"}],"hidden":false,"order":0,"x":80,"y":540,"pin":"entry","touched":1796198400000},{"id":"k-guest","columnId":"c-agree","title":"Показ заказчику","body":"Гостевая ссылка только на открытые карточки. Сметную прикидку не показываем. На показ нужны планы А и Б и посадка, не рендер фасада.","assigneeId":"aigerim","start":"2026-12-10","due":"2026-12-16","done":false,"priority":"normal","labelIds":[],"checks":[{"id":"ck9","text":"Убрать скрытые карточки из подборки","done":true},{"id":"ck10","text":"Планы без штампа «не для выдачи»","done":false}],"notes":[],"links":[{"to":"k-brief","type":"related"}],"hidden":false,"order":1,"x":400,"y":540,"pin":null,"touched":1796630400000},{"id":"k-floor","columnId":"c-issue","title":"Отметка пола входной группы","body":"После уточнения рельефа вход на 150 мм выше тротуара. Порог режет доступ. Опускаем чистый пол или делаем пандус в теле стены, не приставной металлический. Срок замечания — 4 декабря, он прошёл.","assigneeId":"asel","start":"2026-11-28","due":"2026-12-04","done":false,"priority":"critical","labelIds":["l-ar"],"checks":[],"notes":[{"id":"n3","authorId":"aigerim","text":"Заказчик на словах согласен опустить пол. В протокол это ещё не попало.","at":1796457600000}],"links":[{"to":"k-ar","type":"related"}],"hidden":false,"order":0,"x":1040,"y":400,"pin":"entry","touched":1796457600000},{"id":"k-facade","columnId":"c-done","title":"Отказ от навесного вентфасада","body":"12 ноября зафиксировали: навесной вентилируемый фасад не применяем.\n\nПыль с западной стороны забивает швы, мыть кассеты на высоте в этом квартале некому. Ритм кассет спорит со штукатуркой соседней застройки у буферной зоны. Металл на южном солнце греется.\n\nВместо этого: кирпич местного обжига на первых двух этажах, выше — известковая штукатурка, карниз без металлической кассеты. В комплект АР решение перенесено не полностью.","assigneeId":"mars","start":"2026-11-01","due":"2026-11-12","done":true,"priority":"high","labelIds":["l-ar"],"checks":[],"notes":[{"id":"n4","authorId":"aigerim","text":"В протоколе пункт 1. Если через полгода спросят «почему не вентфасад» — отвечать отсюда, не по памяти.","at":1794470400000}],"links":[{"to":"k-ar","type":"related"},{"to":"k-proto","type":"related"}],"hidden":false,"order":0,"x":48,"y":760,"pin":"a","touched":1794470400000},{"id":"k-proto","columnId":"c-done","title":"Протокол 12 ноября","body":"Совещание с заказчиком.\n\n1. Вентфасад не применяем.\n2. Секция Б, первый этаж — коммерция, витрина в плоскости стены.\n3. Двор без подземного паркинга: вода уходит к арыку, паркинг поднял бы отметку.\n4. Следующий показ — планы и посадка, не рендер.","assigneeId":"aigerim","start":"2026-11-12","due":"2026-11-12","done":true,"priority":"normal","labelIds":[],"checks":[],"notes":[],"links":[{"to":"k-facade","type":"related"}],"hidden":false,"order":1,"x":400,"y":780,"pin":null,"touched":1794470400000},{"id":"k-code","columnId":"c-work","title":"Шифр комплектов стадии П","body":"Обложка и шифры разделов. Пока черновик, в штамп не ставить.","assigneeId":"mars","start":"2026-12-08","due":"2026-12-14","done":false,"priority":"low","labelIds":[],"checks":[{"id":"ck11","text":"Шифр АР","done":true},{"id":"ck12","text":"Шифр КР","done":false},{"id":"ck13","text":"Шифр ИОС","done":false},{"id":"ck14","text":"Обложка комплекта","done":false}],"notes":[],"links":[],"hidden":false,"order":5,"x":1040,"y":640,"pin":null,"touched":1796716800000},{"id":"k-fee","columnId":"c-brief","title":"Внутренняя оценка трудозатрат","body":"Для бюро, не для заказчика и не для гостевой ссылки. Стадия П по Керуену: АР 18 дней, КР 14, ИОС 9, BIM-сборка отдельно. Цифры сырые, до договора не показывать.","assigneeId":"aigerim","start":null,"due":null,"done":false,"priority":"normal","labelIds":[],"checks":[],"notes":[],"links":[],"hidden":true,"order":2,"x":700,"y":760,"pin":null,"touched":1796112000000}]},{"id":"b-street","space":"team","kind":"street","title":"Код улицы","blurb":"Главные улицы Туркестана: фасад, вывеска, мощение, свет. Не альбом ещё, а решения.","archived":false,"updated":"2026-12-03","labels":[{"id":"l-facade","name":"Фасад"},{"id":"l-street","name":"Улица"}],"columns":[{"id":"s-see","title":"Наблюдение","order":0,"collapsed":false},{"id":"s-dec","title":"Решение","order":1,"collapsed":false},{"id":"s-book","title":"В альбом","order":2,"collapsed":false}],"cards":[{"id":"s-rhythm","columnId":"s-see","title":"Ритм витрин рваный","body":"На главной улице витрины скачут по шагу и по высоте подоконника. В коде фиксируем модуль проёма, а не «каждый арендатор как хочет».","assigneeId":"mars","start":null,"due":"2026-12-20","done":false,"priority":"normal","labelIds":["l-facade"],"checks":[],"notes":[],"links":[],"hidden":false,"order":0,"x":60,"y":80,"pin":"bay","touched":1796112000000},{"id":"s-sign","columnId":"s-dec","title":"Вывеска в плоскости фасада","body":"Без короба и без панель-кронштейна над тротуаром. Буквы на плоскости стены или на стекле. Подсветка тёплая, не лента по контуру.","assigneeId":"asel","start":"2026-12-01","due":"2026-12-18","done":false,"priority":"high","labelIds":["l-facade"],"checks":[],"notes":[],"links":[{"to":"s-rhythm","type":"related"}],"hidden":false,"order":0,"x":380,"y":80,"pin":"bay","touched":1796284800000},{"id":"s-pave","columnId":"s-dec","title":"Мощение: пиленый камень","body":"Не плитка «под брусчатку». Пиленый местный камень, шов ровный, уклон к лотку, не к фасаду. Тактильную полосу не красим в контрастный пластик.","assigneeId":"mars","start":null,"due":"2026-12-22","done":false,"priority":"normal","labelIds":["l-street"],"checks":[],"notes":[],"links":[],"hidden":false,"order":1,"x":380,"y":320,"pin":"pave","touched":1796284800000},{"id":"s-light","columnId":"s-book","title":"Свет ниже карниза","body":"Светильник на фасаде, ниже карниза. Без консоли на памятник и без прожектора с опоры через улицу. Тот же принцип, что на Керуене: не подсвечиваем исторический контур чужим лучом.","assigneeId":"asel","start":null,"due":"2026-12-28","done":false,"priority":"normal","labelIds":["l-street"],"checks":[],"notes":[],"links":[{"to":"s-sign","type":"related"}],"hidden":false,"order":0,"x":700,"y":200,"pin":"light","touched":1796025600000}]},{"id":"b-mind","space":"personal","kind":"notes","title":"Заметки по нормам","blurb":"Личный слой. То, что иначе остаётся в переписке и через месяц не находится.","archived":false,"updated":"2026-12-04","labels":[{"id":"l-norm","name":"Норма"}],"columns":[{"id":"m-raw","title":"Сырьё","order":0,"collapsed":false},{"id":"m-link","title":"Связано","order":1,"collapsed":false},{"id":"m-arc","title":"Архив","order":2,"collapsed":false}],"cards":[{"id":"m-buffer","columnId":"m-link","title":"Буферная зона: что можно во дворе","body":"Высоту карниза по улице не поднимаем. Во дворе, вне видимости с исторической улицы, допускается хозяйственный объём ниже стены. Это не «можно всё, что не видно с дрона». Проверять с уровня человека на тротуаре.","assigneeId":"mars","start":null,"due":null,"done":false,"priority":"normal","labelIds":["l-norm"],"checks":[],"notes":[],"links":[{"to":"m-plaster","type":"related"}],"hidden":false,"order":0,"x":80,"y":80,"pin":null,"touched":1796371200000},{"id":"m-sun","columnId":"m-raw","title":"Инсоляция: жильё и площадка — разные нормы","body":"Не подставлять норму квартиры в расчёт детской площадки и наоборот. Для Керуена двор считаем отдельно от квартир секции А. Записать источник нормы рядом с цифрой, иначе через месяц цифра осиротеет.","assigneeId":"mars","start":null,"due":null,"done":false,"priority":"normal","labelIds":["l-norm"],"checks":[],"notes":[],"links":[],"hidden":false,"order":0,"x":420,"y":120,"pin":null,"touched":1795161600000},{"id":"m-brick","columnId":"m-link","title":"Кирпич местного обжига темнее рендера","body":"Поставщик присылает рендер светлее образца с обжига. В альбом кладём фото образца при северном свете, не картинку из каталога. На Керуене это первые два этажа.","assigneeId":"mars","start":null,"due":null,"done":false,"priority":"normal","labelIds":[],"checks":[],"notes":[],"links":[{"to":"m-plaster","type":"related"}],"hidden":false,"order":1,"x":80,"y":360,"pin":null,"touched":1794988800000},{"id":"m-plaster","columnId":"m-link","title":"Известковая штукатурка, не акрил","body":"Акрил в этой пыли темнеет пятнами и не ремонтируется куском. Известковая штукатурка пачкается ровнее и красится заново. Выше кирпичного низа на Керуене — она, не «декоративная штукатурка» из спецификации наугад.","assigneeId":"mars","start":null,"due":null,"done":false,"priority":"normal","labelIds":[],"checks":[],"notes":[],"links":[{"to":"m-buffer","type":"related"}],"hidden":false,"order":2,"x":460,"y":380,"pin":null,"touched":1794988800000}]}],"files":[{"id":"f1","name":"Задание_на_проектирование.pdf","kind":"pdf","size":"2,4 МБ","boardId":"b-stage","cardId":"k-brief"},{"id":"f2","name":"Керуен_масса.ifc","kind":"ifc","size":"86 МБ","boardId":"b-stage","cardId":"k-ifc"},{"id":"f3","name":"Протокол_12.11.docx","kind":"docx","size":"180 КБ","boardId":"b-stage","cardId":"k-proto"},{"id":"f4","name":"Инсоляция_двор.xlsx","kind":"xlsx","size":"640 КБ","boardId":"b-stage","cardId":"k-sun"},{"id":"f5","name":"Посадка_участок.pdf","kind":"pdf","size":"8,1 МБ","boardId":"b-stage","cardId":"k-plant"},{"id":"f6","name":"Наблюдения_улица.pdf","kind":"pdf","size":"14 МБ","boardId":"b-street","cardId":"s-rhythm"}]};
 const GUEST_KEY = 'regime-v1', OLD_KEY = 'kontur-v1'; // данные прежней версии («Контур») подхватываются
-const SB_URL = 'https://aqkahreixgtmrsxjlyoq.supabase.co';
-const SB_KEY = 'sb_publishable_5qQF6jV7tNFiYPJxz7TQvA_oVaMQ9c6'; // публичный ключ: доступ ограничен политиками RLS
+const SB_URL = "https://aqkahreixgtmrsxjlyoq.supabase.co";
+const SB_KEY = "sb_publishable_5qQF6jV7tNFiYPJxz7TQvA_oVaMQ9c6"; // публичный ключ: доступ ограничен политиками RLS
 const NICK_DOMAIN = '@users.regime.app';                      // Supabase Auth работает с email: ник → служебный адрес
 const AI_COST = 80;
 const SPACES = [['team', 'Бюро'], ['personal', 'Личное']];
@@ -1229,7 +1212,7 @@ const GEO = { // демонстрационные координаты: Турк
 const TILE = 256;
 const tileUrl = (base, z, x, y) => base === 'sat'
   ? `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`
-  : `https://${'abcd'[(x + y) % 4]}.basemaps.cartocdn.com/${matchMedia('(prefers-color-scheme: dark)').matches ? 'dark_all' : 'rastertiles/voyager'}/${z}/${x}/${y}.png`;
+  : `https://${'abcd'[(x + y) % 4]}.basemaps.cartocdn.com/dark_all/${z}/${x}/${y}.png`;
 const ATTR = { scheme: '© OpenStreetMap · © CARTO', sat: '© Esri, Maxar, Earthstar Geographics' };
 const toPx = (lat, lng, z) => { const s = TILE * 2 ** z, r = Math.sin((lat * Math.PI) / 180); return [((lng + 180) / 360) * s, (0.5 - Math.log((1 + r) / (1 - r)) / (4 * Math.PI)) * s]; };
 const toGeo = (x, y, z) => { const s = TILE * 2 ** z; return [(Math.atan(Math.sinh(Math.PI * (1 - (2 * y) / s))) * 180) / Math.PI, (x / s) * 360 - 180]; };
