@@ -402,6 +402,9 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--tint);flex:none}
 /* FAB + toast */
 .fab{position:fixed;z-index:34;right:16px;bottom:calc(88px + var(--safe-b));width:56px;height:56px;border-radius:50%;display:none}
 @media (max-width:720px){.fab{display:inline-flex}}
+.confirm{position:fixed;z-index:111;left:50%;top:50%;transform:translate(-50%,-50%);width:min(380px,calc(100vw - 32px));padding:22px;border-radius:var(--r-xl);background:var(--glass-strong);animation:fade .2s}
+.confirm p{font-size:15.5px;font-weight:560;line-height:1.45}
+.confirm-act{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
 .toast{position:fixed;z-index:120;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translateX(-50%);padding:10px 18px;border-radius:999px;font-size:14px;font-weight:560;animation:rise .3s var(--ease)}
 </style>
 </head>
@@ -596,8 +599,10 @@ const ui = {
   side: 'ask', sideOpen: false, cal: null, star: null, renaming: null,
   ai: { busy: false, q: '', answer: '', error: '', sources: [], found: [] },
 };
+// Маршрут храним в памяти: во встроенных превью (sandbox/srcdoc) история и переход по якорям запрещены
+let curHash = (() => { try { return location.hash; } catch { return ''; } })();
 function route() {
-  const h = location.hash.replace(/^#/, '');
+  const h = curHash.replace(/^#/, '');
   const m = h.match(/^\/b\/([^?]+)(?:\?(.*))?$/);
   if (!m) return { home: true };
   const p = new URLSearchParams(m[2] || '');
@@ -606,10 +611,13 @@ function route() {
 }
 function href(boardId, v = 'kanban', c = '') { return `#/b/${encodeURIComponent(boardId)}?v=${v}${c ? `&c=${encodeURIComponent(c)}` : ''}`; }
 function go(hash, replace) {
-  if (replace) { history.replaceState(null, '', hash); render(); }
-  else location.hash = hash;
+  curHash = hash;
+  try { history[replace ? 'replaceState' : 'pushState'](null, '', hash); } catch { /* нет доступа к истории — работаем без неё */ }
+  render();
 }
-addEventListener('hashchange', render);
+const syncHash = () => { try { curHash = location.hash; } catch { /* sandbox */ } render(); };
+addEventListener('hashchange', syncHash);
+addEventListener('popstate', syncHash);
 
 /* ═════════════ Rendering core ═════════════ */
 const $app = document.getElementById('app');
@@ -657,6 +665,19 @@ function resetBoardUi(id) {
   const t = new Date(); ui.cal = { y: t.getFullYear(), m: t.getMonth(), sel: iso(t) };
 }
 let toastTimer = 0;
+/** Своё окно подтверждения: window.confirm блокируется во встроенных превью. */
+let confirmDone = null;
+function confirmBox(msg, ok = 'Да') {
+  return new Promise((resolve) => {
+    const box = document.createElement('div');
+    box.innerHTML = `<div class="scrim" style="z-index:110"></div><div class="confirm glass" role="alertdialog" aria-modal="true" aria-label="Подтверждение">
+      <p>${esc(msg)}</p><div class="confirm-act"><button class="btn" type="button" data-c="0">Отмена</button><button class="btn primary" type="button" data-c="1">${esc(ok)}</button></div></div>`;
+    confirmDone = (v) => { confirmDone = null; box.remove(); resolve(v); };
+    box.addEventListener('click', (e) => { e.stopPropagation(); const b = e.target.closest('[data-c]'); if (b) confirmDone(b.dataset.c === '1'); else if (e.target.classList.contains('scrim')) confirmDone(false); });
+    document.body.append(box);
+    box.querySelector('[data-c="1"]').focus();
+  });
+}
 function toast(msg) {
   const el = document.getElementById('toast');
   el.innerHTML = `<div class="toast glass">${esc(msg)}</div>`;
@@ -1150,7 +1171,7 @@ const CLICK = {
   space: (el) => { commit(() => A.setSpace(el.dataset.id)); if (!route().home) go('#/'); },
   'new-kind': (el) => { ui.newKind = el.dataset.id; const t = document.getElementById('nb-title')?.value; refresh('home-body'); const i = document.getElementById('nb-title'); if (i) { i.value = t; } },
   'restore-board': (el) => commit(() => A.archiveBoard(boardById(el.dataset.id), false)),
-  'reset-demo': () => { if (confirm('Вернуть пример бюро? Все изменения будут заменены демо-данными.')) { commit(() => A.reset()); toast('Пример бюро восстановлен'); } },
+  'reset-demo': async () => { if (await confirmBox('Вернуть пример бюро? Все изменения будут заменены демо-данными.')) { commit(() => A.reset()); toast('Пример бюро восстановлен'); } },
   view: (el) => setView(el.dataset.id),
   'open-card': (el) => openCard(el.dataset.id),
   'close-card': () => setView(ctx.view, ''),
@@ -1159,15 +1180,15 @@ const CLICK = {
   'toggle-side': () => {
     if (matchMedia('(min-width: 981px)').matches) { ui.side = 'ask'; refresh('side'); document.getElementById('ai-q')?.focus(); return; }
     ui.sideOpen = !ui.sideOpen; document.getElementById('side')?.classList.toggle('open', ui.sideOpen); },
-  'archive-board': () => { if (confirm(`Отправить «${ctx.b.title}» в архив? Вернуть можно со списка досок.`)) { commit(() => A.archiveBoard(ctx.b, true)); go('#/'); toast('Доска в архиве'); } },
+  'archive-board': async () => { if (await confirmBox(`Отправить «${ctx.b.title}» в архив? Вернуть можно со списка досок.`)) { commit(() => A.archiveBoard(ctx.b, true)); go('#/'); toast('Доска в архиве'); } },
   'f-late': () => { ui.f.late = !ui.f.late; render(); },
   'f-guest': () => { ui.f.guest = !ui.f.guest; render(); },
   'col-toggle': (el) => commit(() => A.toggleColumn(ctx.b, el.dataset.id), 'view'),
   'col-rename': (el) => { ui.renaming = el.dataset.id; refresh('view'); document.getElementById('col-rename')?.select(); },
-  'col-remove': (el) => {
+  'col-remove': async (el) => {
     const col = ctx.b.columns.find((c) => c.id === el.dataset.id);
     if (ctx.b.columns.length < 2) return toast('Последнюю колонку убрать нельзя');
-    if (confirm(`Убрать колонку «${col.title}»? Карточки переедут в соседнюю.`)) commit(() => A.removeColumn(ctx.b, col.id), 'view');
+    if (await confirmBox(`Убрать колонку «${col.title}»? Карточки переедут в соседнюю.`)) commit(() => A.removeColumn(ctx.b, col.id), 'view');
   },
   cal: (el) => { const d = new Date(ui.cal.y, ui.cal.m + Number(el.dataset.id), 1); ui.cal.y = d.getFullYear(); ui.cal.m = d.getMonth(); refresh('view'); },
   'cal-day': (el) => { ui.cal.sel = el.dataset.id; refresh('view'); },
@@ -1179,7 +1200,7 @@ const CLICK = {
   label: (el) => { const c = curCard(), id = el.dataset.id; commit(() => A.updateCard(ctx.b, c.id, { labelIds: c.labelIds.includes(id) ? c.labelIds.filter((x) => x !== id) : [...c.labelIds, id] })); },
   'check-del': (el, e) => { e.preventDefault(); commit(() => A.removeCheck(curCard(), el.dataset.id)); },
   unlink: (el) => commit(() => A.removeLink(curCard(), el.dataset.id)),
-  'remove-card': () => { const c = curCard(); if (confirm(`Убрать карточку «${c.title}» с доски?`)) { commit(() => A.removeCard(ctx.b, c.id)); setView(ctx.view, ''); toast('Карточка убрана'); } },
+  'remove-card': async () => { const c = curCard(); if (await confirmBox(`Убрать карточку «${c.title}» с доски?`)) { commit(() => A.removeCard(ctx.b, c.id)); setView(ctx.view, ''); toast('Карточка убрана'); } },
 };
 const SUBMIT = {
   'new-board': (f) => { const id = commit(() => A.addBoard(f.title.value, ui.newKind)); go(href(id)); },
@@ -1194,6 +1215,8 @@ const SUBMIT = {
 let lastDragEnd = 0;
 document.addEventListener('click', (e) => {
   if (Date.now() - lastDragEnd < 80) { e.preventDefault(); e.stopPropagation(); return; }
+  const a = e.target.closest('a[href^="#"]');
+  if (a && !e.metaKey && !e.ctrlKey && !e.shiftKey) { e.preventDefault(); go(a.getAttribute('href')); return; }
   const el = e.target.closest('[data-act]');
   if (el && !el.disabled && CLICK[el.dataset.act]) CLICK[el.dataset.act](el, e);
 }, true);
@@ -1233,6 +1256,7 @@ document.addEventListener('keydown', (e) => {
     return;
   }
   if (e.key === 'Escape') {
+    if (confirmDone) { confirmDone(false); return; }
     if (ctx?.cardId) { setView(ctx.view, ''); return; }
     if (ui.sideOpen) { CLICK['toggle-side'](); return; }
   }
