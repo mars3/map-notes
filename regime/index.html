@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Контур</title>
+<title>regime</title>
 <meta name="description" content="Проектная доска и второй мозг: доски, карточки, сроки, связи, модель и карта.">
 <meta name="theme-color" content="#eef1ee" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0c1113" media="(prefers-color-scheme: dark)">
@@ -103,6 +103,21 @@ svg{flex:none}
 .lite{background:var(--glass-lite);border:1px solid var(--glass-border);box-shadow:inset 0 1px 0 var(--edge),var(--shadow-sm);border-radius:var(--r-md)}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass{background:var(--glass-strong)}}
 
+
+/* Account */
+.acct{position:relative;flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center}
+.acct .ava{width:34px;height:34px;font-size:12.5px}
+.acct .sync{position:absolute;right:1px;bottom:1px;width:11px;height:11px;border-radius:50%;border:2px solid var(--glass-strong);background:transparent}
+.acct .sync.ok{background:#2fb380}.acct .sync.saving{background:#e0a43a}.acct .sync.offline{background:#8a8f98}.acct .sync.error{background:var(--danger)}
+.acct-in{flex:none}
+.auth{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px 16px}
+.auth-card{width:100%;max-width:400px;padding:28px 24px;display:grid;gap:14px;border-radius:var(--r-lg,28px)}
+.auth-brand{display:flex;align-items:center;justify-content:center;gap:10px;font-size:26px;letter-spacing:-.03em}
+.auth-brand .brand-mark{width:40px;height:40px;border-radius:12px}
+.auth-seg{justify-self:center}
+.auth-card .lbl{display:grid;gap:6px}
+.auth-err{color:var(--danger);font-size:14px;font-weight:540}
+.auth-card .btn.ghost{white-space:normal;line-height:1.3;color:var(--muted)}
 /* Buttons */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;
   background:var(--glass-lite);border:1px solid var(--glass-border);box-shadow:inset 0 1px 0 var(--edge),var(--shadow-sm);
@@ -433,12 +448,15 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--tint);flex:none}
 <div class="ambient" aria-hidden="true"></div>
 <div id="app"></div>
 <div id="toast" role="status" aria-live="polite"></div>
-<noscript><p style="padding:24px">Для работы «Контура» нужен JavaScript.</p></noscript>
+<noscript><p style="padding:24px">Для работы regime нужен JavaScript.</p></noscript>
 <script>
 'use strict';
 /* ═════════════ Data ═════════════ */
 const SEED = {"meId":"mars","people":[{"id":"mars","name":"Марс","title":"ГАП","initials":"М"},{"id":"aigerim","name":"Айгерим","title":"ГИП","initials":"Ай"},{"id":"asel","name":"Асель","title":"АР","initials":"Ас"},{"id":"nurlan","name":"Нурлан","title":"КР","initials":"Н"},{"id":"daniyar","name":"Данияр","title":"BIM","initials":"Д"}],"space":"team","rays":{"team":64000,"personal":18000},"disk":{"team":"1,8 ГБ из 10 ГБ","personal":"240 МБ из 3 ГБ"},"boards":[{"id":"b-stage","space":"team","kind":"project","title":"Стадия П · Керуен","blurb":"Жилой квартал у буферной зоны, Туркестан. Две секции, двор к арыку.","archived":false,"updated":"2026-12-08","labels":[{"id":"l-ar","name":"АР"},{"id":"l-kr","name":"КР"},{"id":"l-ios","name":"ИОС"},{"id":"l-bim","name":"BIM"}],"columns":[{"id":"c-brief","title":"Бриф","order":0,"collapsed":false},{"id":"c-work","title":"В работе","order":1,"collapsed":false},{"id":"c-agree","title":"Согласование","order":2,"collapsed":false},{"id":"c-issue","title":"Замечания","order":3,"collapsed":false},{"id":"c-done","title":"Выпущено","order":4,"collapsed":false}],"cards":[{"id":"k-brief","columnId":"c-brief","title":"Задание на проектирование","body":"Стадия П. Секции А и Б, без подземного паркинга. Граница участка — по актуальной топосъёмке, не по эскизу заказчика. Соседняя застройка в буферной зоне: фиксируем высоту карниза, не «примерно как на фото».","assigneeId":"aigerim","start":"2026-11-20","due":"2026-12-12","done":false,"priority":"high","labelIds":["l-ar"],"checks":[{"id":"ck1","text":"Границы участка по топосъёмке","done":true},{"id":"ck2","text":"ТУ на тепло","done":true},{"id":"ck3","text":"Обмеры соседнего карниза","done":false}],"notes":[{"id":"n1","authorId":"mars","text":"Заказчик прислал старый кадастр. В работу не берём, пока не сверим с декабрьской съёмкой.","at":1796198400000}],"links":[],"hidden":false,"order":0,"x":48,"y":48,"pin":null,"touched":1796198400000},{"id":"k-plant","columnId":"c-brief","title":"Посадка и уклон к арыку","body":"Рельеф падает на юг, к арыку. Чистый пол входа нельзя поднимать «чтобы было сухо» — вода и так уходит. Паркинг под двором поднял бы отметку двора, от него отказались 12 ноября.","assigneeId":"mars","start":"2026-11-25","due":"2026-12-18","done":false,"priority":"normal","labelIds":["l-ar"],"checks":[],"notes":[],"links":[],"hidden":false,"order":1,"x":360,"y":60,"pin":"canal","touched":1795593600000},{"id":"k-ar","columnId":"c-work","title":"Планировки секций А и Б","body":"Секция А — жильё. Секция Б — коммерция на первом, жильё выше. Витрина в плоскости стены, без выступающего короба. Лестницы не зеркалим вслепую: инсоляция двора уже страдает от секции Б.","assigneeId":"asel","start":"2026-12-01","due":"2026-12-22","done":false,"priority":"high","labelIds":["l-ar"],"checks":[{"id":"ck4","text":"Планы 1 этажа","done":true},{"id":"ck5","text":"Типовой этаж","done":false},{"id":"ck6","text":"Разрез по входу","done":false}],"notes":[],"links":[],"hidden":false,"order":0,"x":80,"y":280,"pin":"a","touched":1796544000000},{"id":"k-shop","columnId":"c-work","title":"Секция Б, коммерция на первом","body":"Первый этаж секции Б — аренда, вход с проезда, не со двора. Вывеска позже, в коде улицы: плоскость фасада, без короба. Мокрые точки у стояка оси 2.","assigneeId":"asel","start":"2026-12-03","due":"2026-12-19","done":false,"priority":"normal","labelIds":["l-ar"],"checks":[],"notes":[],"links":[{"to":"k-ar","type":"related"}],"hidden":false,"order":1,"x":400,"y":300,"pin":"b","touched":1796544000000},{"id":"k-kr","columnId":"c-work","title":"Каркас секции А","body":"Монолит, шаг по планам АР. Балка у оси 4 пересекает воздуховод — это коллизия в сборке от 8 декабря, не «потом поправим на стройке».","assigneeId":"nurlan","start":"2026-12-04","due":"2026-12-20","done":false,"priority":"high","labelIds":["l-kr"],"checks":[],"notes":[{"id":"n2","authorId":"daniyar","text":"В IFC балка и воздуховод пересекаются на 180 мм. Карточка замечания не нужна, правка в этой.","at":1796716800000}],"links":[{"to":"k-ar","type":"depends"}],"hidden":false,"order":2,"x":700,"y":80,"pin":"a","touched":1796716800000},{"id":"k-sun","columnId":"c-work","title":"Инсоляция двора","body":"В декабре после 16:00 двор секции А в тени секции Б. Площадку не ставим в геометрический центр. Сдвигаем к восточному торцу. Считать по посадке, не по эскизу.","assigneeId":"asel","start":"2026-12-05","due":"2026-12-15","done":false,"priority":"normal","labelIds":["l-ar"],"checks":[],"notes":[],"links":[{"to":"k-plant","type":"related"},{"to":"k-ar","type":"related"}],"hidden":false,"order":3,"x":720,"y":320,"pin":"yard","touched":1796457600000},{"id":"k-ifc","columnId":"c-work","title":"Сборка IFC и коллизии","body":"Файл Керуен_масса.ifc от 8 декабря. Одна подтверждённая коллизия: балка КР и воздуховод у оси 4. В BCF ещё не выгружали. На виде «Модель» это секция А, не вся стадия.","assigneeId":"daniyar","start":"2026-12-06","due":"2026-12-11","done":false,"priority":"high","labelIds":["l-bim"],"checks":[{"id":"ck7","text":"Собрать АР + КР","done":true},{"id":"ck8","text":"Разобрать коллизию оси 4","done":false}],"notes":[],"links":[{"to":"k-ar","type":"related"},{"to":"k-kr","type":"related"}],"hidden":false,"order":4,"x":1040,"y":160,"pin":null,"touched":1796716800000},{"id":"k-heat","columnId":"c-agree","title":"ИТП и ввод тепла","body":"Тепловой пункт в секции А, у входа со двора, не на фасаде проезда. Мощность ждём из ТУ. Пока в карточке вилка, в чертёж не ставим.","assigneeId":"nurlan","start":"2026-12-02","due":"2026-12-09","done":false,"priority":"normal","labelIds":["l-ios"],"checks":[],"notes":[],"links":[{"to":"k-brief","type":"depends"}],"hidden":false,"order":0,"x":80,"y":540,"pin":"entry","touched":1796198400000},{"id":"k-guest","columnId":"c-agree","title":"Показ заказчику","body":"Гостевая ссылка только на открытые карточки. Сметную прикидку не показываем. На показ нужны планы А и Б и посадка, не рендер фасада.","assigneeId":"aigerim","start":"2026-12-10","due":"2026-12-16","done":false,"priority":"normal","labelIds":[],"checks":[{"id":"ck9","text":"Убрать скрытые карточки из подборки","done":true},{"id":"ck10","text":"Планы без штампа «не для выдачи»","done":false}],"notes":[],"links":[{"to":"k-brief","type":"related"}],"hidden":false,"order":1,"x":400,"y":540,"pin":null,"touched":1796630400000},{"id":"k-floor","columnId":"c-issue","title":"Отметка пола входной группы","body":"После уточнения рельефа вход на 150 мм выше тротуара. Порог режет доступ. Опускаем чистый пол или делаем пандус в теле стены, не приставной металлический. Срок замечания — 4 декабря, он прошёл.","assigneeId":"asel","start":"2026-11-28","due":"2026-12-04","done":false,"priority":"critical","labelIds":["l-ar"],"checks":[],"notes":[{"id":"n3","authorId":"aigerim","text":"Заказчик на словах согласен опустить пол. В протокол это ещё не попало.","at":1796457600000}],"links":[{"to":"k-ar","type":"related"}],"hidden":false,"order":0,"x":1040,"y":400,"pin":"entry","touched":1796457600000},{"id":"k-facade","columnId":"c-done","title":"Отказ от навесного вентфасада","body":"12 ноября зафиксировали: навесной вентилируемый фасад не применяем.\n\nПыль с западной стороны забивает швы, мыть кассеты на высоте в этом квартале некому. Ритм кассет спорит со штукатуркой соседней застройки у буферной зоны. Металл на южном солнце греется.\n\nВместо этого: кирпич местного обжига на первых двух этажах, выше — известковая штукатурка, карниз без металлической кассеты. В комплект АР решение перенесено не полностью.","assigneeId":"mars","start":"2026-11-01","due":"2026-11-12","done":true,"priority":"high","labelIds":["l-ar"],"checks":[],"notes":[{"id":"n4","authorId":"aigerim","text":"В протоколе пункт 1. Если через полгода спросят «почему не вентфасад» — отвечать отсюда, не по памяти.","at":1794470400000}],"links":[{"to":"k-ar","type":"related"},{"to":"k-proto","type":"related"}],"hidden":false,"order":0,"x":48,"y":760,"pin":"a","touched":1794470400000},{"id":"k-proto","columnId":"c-done","title":"Протокол 12 ноября","body":"Совещание с заказчиком.\n\n1. Вентфасад не применяем.\n2. Секция Б, первый этаж — коммерция, витрина в плоскости стены.\n3. Двор без подземного паркинга: вода уходит к арыку, паркинг поднял бы отметку.\n4. Следующий показ — планы и посадка, не рендер.","assigneeId":"aigerim","start":"2026-11-12","due":"2026-11-12","done":true,"priority":"normal","labelIds":[],"checks":[],"notes":[],"links":[{"to":"k-facade","type":"related"}],"hidden":false,"order":1,"x":400,"y":780,"pin":null,"touched":1794470400000},{"id":"k-code","columnId":"c-work","title":"Шифр комплектов стадии П","body":"Обложка и шифры разделов. Пока черновик, в штамп не ставить.","assigneeId":"mars","start":"2026-12-08","due":"2026-12-14","done":false,"priority":"low","labelIds":[],"checks":[{"id":"ck11","text":"Шифр АР","done":true},{"id":"ck12","text":"Шифр КР","done":false},{"id":"ck13","text":"Шифр ИОС","done":false},{"id":"ck14","text":"Обложка комплекта","done":false}],"notes":[],"links":[],"hidden":false,"order":5,"x":1040,"y":640,"pin":null,"touched":1796716800000},{"id":"k-fee","columnId":"c-brief","title":"Внутренняя оценка трудозатрат","body":"Для бюро, не для заказчика и не для гостевой ссылки. Стадия П по Керуену: АР 18 дней, КР 14, ИОС 9, BIM-сборка отдельно. Цифры сырые, до договора не показывать.","assigneeId":"aigerim","start":null,"due":null,"done":false,"priority":"normal","labelIds":[],"checks":[],"notes":[],"links":[],"hidden":true,"order":2,"x":700,"y":760,"pin":null,"touched":1796112000000}]},{"id":"b-street","space":"team","kind":"street","title":"Код улицы","blurb":"Главные улицы Туркестана: фасад, вывеска, мощение, свет. Не альбом ещё, а решения.","archived":false,"updated":"2026-12-03","labels":[{"id":"l-facade","name":"Фасад"},{"id":"l-street","name":"Улица"}],"columns":[{"id":"s-see","title":"Наблюдение","order":0,"collapsed":false},{"id":"s-dec","title":"Решение","order":1,"collapsed":false},{"id":"s-book","title":"В альбом","order":2,"collapsed":false}],"cards":[{"id":"s-rhythm","columnId":"s-see","title":"Ритм витрин рваный","body":"На главной улице витрины скачут по шагу и по высоте подоконника. В коде фиксируем модуль проёма, а не «каждый арендатор как хочет».","assigneeId":"mars","start":null,"due":"2026-12-20","done":false,"priority":"normal","labelIds":["l-facade"],"checks":[],"notes":[],"links":[],"hidden":false,"order":0,"x":60,"y":80,"pin":"bay","touched":1796112000000},{"id":"s-sign","columnId":"s-dec","title":"Вывеска в плоскости фасада","body":"Без короба и без панель-кронштейна над тротуаром. Буквы на плоскости стены или на стекле. Подсветка тёплая, не лента по контуру.","assigneeId":"asel","start":"2026-12-01","due":"2026-12-18","done":false,"priority":"high","labelIds":["l-facade"],"checks":[],"notes":[],"links":[{"to":"s-rhythm","type":"related"}],"hidden":false,"order":0,"x":380,"y":80,"pin":"bay","touched":1796284800000},{"id":"s-pave","columnId":"s-dec","title":"Мощение: пиленый камень","body":"Не плитка «под брусчатку». Пиленый местный камень, шов ровный, уклон к лотку, не к фасаду. Тактильную полосу не красим в контрастный пластик.","assigneeId":"mars","start":null,"due":"2026-12-22","done":false,"priority":"normal","labelIds":["l-street"],"checks":[],"notes":[],"links":[],"hidden":false,"order":1,"x":380,"y":320,"pin":"pave","touched":1796284800000},{"id":"s-light","columnId":"s-book","title":"Свет ниже карниза","body":"Светильник на фасаде, ниже карниза. Без консоли на памятник и без прожектора с опоры через улицу. Тот же принцип, что на Керуене: не подсвечиваем исторический контур чужим лучом.","assigneeId":"asel","start":null,"due":"2026-12-28","done":false,"priority":"normal","labelIds":["l-street"],"checks":[],"notes":[],"links":[{"to":"s-sign","type":"related"}],"hidden":false,"order":0,"x":700,"y":200,"pin":"light","touched":1796025600000}]},{"id":"b-mind","space":"personal","kind":"notes","title":"Заметки по нормам","blurb":"Личный слой. То, что иначе остаётся в переписке и через месяц не находится.","archived":false,"updated":"2026-12-04","labels":[{"id":"l-norm","name":"Норма"}],"columns":[{"id":"m-raw","title":"Сырьё","order":0,"collapsed":false},{"id":"m-link","title":"Связано","order":1,"collapsed":false},{"id":"m-arc","title":"Архив","order":2,"collapsed":false}],"cards":[{"id":"m-buffer","columnId":"m-link","title":"Буферная зона: что можно во дворе","body":"Высоту карниза по улице не поднимаем. Во дворе, вне видимости с исторической улицы, допускается хозяйственный объём ниже стены. Это не «можно всё, что не видно с дрона». Проверять с уровня человека на тротуаре.","assigneeId":"mars","start":null,"due":null,"done":false,"priority":"normal","labelIds":["l-norm"],"checks":[],"notes":[],"links":[{"to":"m-plaster","type":"related"}],"hidden":false,"order":0,"x":80,"y":80,"pin":null,"touched":1796371200000},{"id":"m-sun","columnId":"m-raw","title":"Инсоляция: жильё и площадка — разные нормы","body":"Не подставлять норму квартиры в расчёт детской площадки и наоборот. Для Керуена двор считаем отдельно от квартир секции А. Записать источник нормы рядом с цифрой, иначе через месяц цифра осиротеет.","assigneeId":"mars","start":null,"due":null,"done":false,"priority":"normal","labelIds":["l-norm"],"checks":[],"notes":[],"links":[],"hidden":false,"order":0,"x":420,"y":120,"pin":null,"touched":1795161600000},{"id":"m-brick","columnId":"m-link","title":"Кирпич местного обжига темнее рендера","body":"Поставщик присылает рендер светлее образца с обжига. В альбом кладём фото образца при северном свете, не картинку из каталога. На Керуене это первые два этажа.","assigneeId":"mars","start":null,"due":null,"done":false,"priority":"normal","labelIds":[],"checks":[],"notes":[],"links":[{"to":"m-plaster","type":"related"}],"hidden":false,"order":1,"x":80,"y":360,"pin":null,"touched":1794988800000},{"id":"m-plaster","columnId":"m-link","title":"Известковая штукатурка, не акрил","body":"Акрил в этой пыли темнеет пятнами и не ремонтируется куском. Известковая штукатурка пачкается ровнее и красится заново. Выше кирпичного низа на Керуене — она, не «декоративная штукатурка» из спецификации наугад.","assigneeId":"mars","start":null,"due":null,"done":false,"priority":"normal","labelIds":[],"checks":[],"notes":[],"links":[{"to":"m-buffer","type":"related"}],"hidden":false,"order":2,"x":460,"y":380,"pin":null,"touched":1794988800000}]}],"files":[{"id":"f1","name":"Задание_на_проектирование.pdf","kind":"pdf","size":"2,4 МБ","boardId":"b-stage","cardId":"k-brief"},{"id":"f2","name":"Керуен_масса.ifc","kind":"ifc","size":"86 МБ","boardId":"b-stage","cardId":"k-ifc"},{"id":"f3","name":"Протокол_12.11.docx","kind":"docx","size":"180 КБ","boardId":"b-stage","cardId":"k-proto"},{"id":"f4","name":"Инсоляция_двор.xlsx","kind":"xlsx","size":"640 КБ","boardId":"b-stage","cardId":"k-sun"},{"id":"f5","name":"Посадка_участок.pdf","kind":"pdf","size":"8,1 МБ","boardId":"b-stage","cardId":"k-plant"},{"id":"f6","name":"Наблюдения_улица.pdf","kind":"pdf","size":"14 МБ","boardId":"b-street","cardId":"s-rhythm"}]};
-const KEY = 'kontur-v1';                     // тот же ключ, что у прежней версии: данные сохраняются
+const GUEST_KEY = 'regime-v1', OLD_KEY = 'kontur-v1'; // данные прежней версии («Контур») подхватываются
+const SB_URL = 'https://aqkahreixgtmrsxjlyoq.supabase.co';
+const SB_KEY = 'sb_publishable_5qQF6jV7tNFiYPJxz7TQvA_oVaMQ9c6'; // публичный ключ: доступ ограничен политиками RLS
+const NICK_DOMAIN = '@users.regime.app';                      // Supabase Auth работает с email: ник → служебный адрес
 const AI_COST = 80;
 const SPACES = [['team', 'Бюро'], ['personal', 'Личное']];
 const KINDS = [['project', 'Стадия П'], ['street', 'Улица'], ['notes', 'Заметки']];
@@ -515,26 +533,147 @@ const icon = (n, s = 18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24"
 
 /* ═════════════ Store ═════════════ */
 const clone = (o) => JSON.parse(JSON.stringify(o));
+const mem = {}; // запасное хранилище, если localStorage недоступен (приватный режим, песочница)
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return mem[k] ?? null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) { mem[k] = v; if (e && e.name === 'QuotaExceededError') throw e; } },
+  del(k) { try { localStorage.removeItem(k); } catch { delete mem[k]; } },
+};
+let session = (() => { try { const s = JSON.parse(store.get('regime-session')); return s && s.refresh_token && s.user ? s : null; } catch { return null; } })();
+const localKey = () => session ? `regime-v1:${session.user.id}` : GUEST_KEY;
+function readRec(key) {
+  try { const p = JSON.parse(store.get(key)); if (p && p.state && Array.isArray(p.state.boards)) return p; } catch { /* повреждено */ }
+  return null;
+}
+let rec = { changedAt: 0, syncedAt: '' }; // когда менялось локально и какую версию сервера мы видели
 function load() {
-  const base = clone(SEED);
-  try {
-    const raw = localStorage.getItem(KEY);
-    const p = raw && JSON.parse(raw);
-    if (p && p.state && Array.isArray(p.state.boards)) return { ...base, ...p.state };
-  } catch { /* повреждённые данные — начинаем с примера */ }
-  return base;
+  const p = readRec(localKey()) || (!session && readRec(OLD_KEY));
+  rec = { changedAt: p?.changedAt || 0, syncedAt: p?.syncedAt || '' };
+  return p ? { ...clone(SEED), ...p.state } : clone(SEED);
 }
 let S = load();
 let saveTimer = 0;
 function persist() {
-  saveTimer = 0;
-  try { localStorage.setItem(KEY, JSON.stringify({ state: S, version: 0 })); }
+  clearTimeout(saveTimer); saveTimer = 0;
+  try { store.set(localKey(), JSON.stringify({ state: S, version: 0, changedAt: rec.changedAt, syncedAt: rec.syncedAt })); }
   catch { toast('Не удалось сохранить: хранилище браузера переполнено'); }
 }
-function save() { if (!saveTimer) saveTimer = setTimeout(persist, 200); }
-addEventListener('pagehide', () => saveTimer && (clearTimeout(saveTimer), persist()));
-addEventListener('visibilitychange', () => document.hidden && saveTimer && (clearTimeout(saveTimer), persist()));
-addEventListener('storage', (e) => { if (e.key === KEY) { S = load(); render(); } }); // синхронизация вкладок
+function save() { rec.changedAt = Date.now(); if (!saveTimer) saveTimer = setTimeout(persist, 200); push(); }
+const flush = () => { if (saveTimer) persist(); if (pushTimer) { clearTimeout(pushTimer); pushTimer = 0; pushNow(true); } };
+addEventListener('pagehide', flush);
+addEventListener('visibilitychange', () => { if (document.hidden) flush(); else if (session) pull(); });
+addEventListener('storage', (e) => { // синхронизация вкладок
+  if (e.key === localKey()) { S = load(); render(); }
+  if (e.key === 'regime-session') { session = (() => { try { return JSON.parse(e.newValue); } catch { return null; } })(); S = load(); render(); }
+});
+
+/* ═════════════ Account (Supabase) ═════════════ */
+let sync = 'idle'; // idle | saving | ok | offline | error
+let pushTimer = 0, pushing = null;
+const AUTH_ERR = {
+  nick_taken: 'Этот ник уже занят', bad_nick: 'Ник: 3–24 символа — латиница, цифры, точка, _ или -',
+  bad_password: 'Пароль: от 8 до 72 символов', too_many: 'Слишком много регистраций. Попробуйте через минуту',
+  invalid_credentials: 'Неверный ник или пароль', over_request_rate_limit: 'Слишком много попыток. Подождите немного',
+  network: 'Нет связи с сервером. Проверьте интернет',
+};
+const normNick = (n) => String(n || '').trim().toLowerCase().replace(/^@/, '');
+async function sb(path, { method = 'GET', body, auth = true, headers = {}, keepalive, retried } = {}) {
+  if (auth && session && session.expires_at * 1000 < Date.now() + 60e3) await refreshSession();
+  let res;
+  try {
+    res = await fetch(SB_URL + path, { method, keepalive,
+      headers: { apikey: SB_KEY, 'Content-Type': 'application/json', ...(auth && session ? { Authorization: `Bearer ${session.access_token}` } : {}), ...headers },
+      body: body === undefined ? undefined : JSON.stringify(body) });
+  } catch { throw Object.assign(new Error(AUTH_ERR.network), { code: 'network' }); }
+  const text = await res.text(); let data = null; try { data = text ? JSON.parse(text) : null; } catch { data = text; }
+  if (res.status === 401 && auth && session && !retried && !path.startsWith('/auth/')) { await refreshSession(); return sb(path, { method, body, auth, headers, retried: true }); }
+  if (!res.ok) {
+    const code = data?.error_code || data?.message || data?.error || `http_${res.status}`;
+    throw Object.assign(new Error(AUTH_ERR[code] || data?.msg || data?.message || `Ошибка сервера (${res.status})`), { code, status: res.status });
+  }
+  return data;
+}
+function setSession(t, nick) {
+  session = t ? { access_token: t.access_token, refresh_token: t.refresh_token, expires_at: t.expires_at || Math.floor(Date.now() / 1000) + (t.expires_in || 3600),
+    user: { id: t.user.id }, nick: nick || t.user.user_metadata?.nick || (t.user.email || '').split('@')[0] } : null;
+  session ? store.set('regime-session', JSON.stringify(session)) : store.del('regime-session');
+}
+let refreshing = null;
+function refreshSession() {
+  if (refreshing) return refreshing;
+  return refreshing = (async () => {
+    try {
+      const res = await fetch(`${SB_URL}/auth/v1/token?grant_type=refresh_token`, { method: 'POST',
+        headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: session.refresh_token }) });
+      const t = await res.json().catch(() => null);
+      if (res.ok && t?.access_token) setSession(t, session.nick);
+      else if (res.status >= 400 && res.status < 500) { signedOut('Сессия истекла — войдите снова'); throw Object.assign(new Error('Сессия истекла'), { code: 'expired' }); }
+    } catch (e) { if (e.code === 'expired') throw e; /* нет сети — продолжаем со старым токеном */ }
+    finally { refreshing = null; }
+  })();
+}
+function setSync(v) { sync = v; const el = document.getElementById('acct'); if (el) el.outerHTML = acctHTML(); }
+/** Отправить состояние на сервер (с паузой, чтобы не слать каждое нажатие). */
+function push() { if (!session) return; setSync('saving'); clearTimeout(pushTimer); pushTimer = setTimeout(() => { pushTimer = 0; pushNow(); }, 800); }
+async function pushNow(keepalive) {
+  if (!session) return;
+  if (pushing) { await pushing.catch(() => {}); if (pushTimer) return; }
+  const sent = rec.changedAt;
+  pushing = sb('/rest/v1/user_state?select=updated_at', { method: 'POST', keepalive,
+    headers: { Prefer: 'resolution=merge-duplicates,return=representation' }, body: { user_id: session.user.id, state: S } });
+  try {
+    const r = await pushing; rec.syncedAt = r?.[0]?.updated_at || rec.syncedAt;
+    if (rec.changedAt === sent) rec.changedAt = 0; // всё отправлено
+    persist(); if (!pushTimer) setSync('ok');
+  } catch (e) { setSync(e.code === 'network' ? 'offline' : 'error'); if (e.code !== 'network' && e.code !== 'expired') toast(`Ошибка: не удалось сохранить на сервер — ${e.message}`); }
+  finally { pushing = null; }
+}
+/** Забрать состояние с сервера: новее — берём его; есть неотправленные правки — отправляем свои. */
+async function pull() {
+  if (!session) return;
+  try {
+    const rows = await sb('/rest/v1/user_state?select=state,updated_at');
+    const row = rows?.[0];
+    if (!row) { await pushNow(); return; }                 // первый вход: переносим текущие данные в аккаунт
+    if (rec.changedAt) { await pushNow(); return; }         // здесь есть неотправленные изменения
+    if (row.updated_at !== rec.syncedAt) {
+      S = { ...clone(SEED), ...row.state }; rec.syncedAt = row.updated_at; ensureMe(); persist(); render();
+    }
+    setSync('ok');
+  } catch (e) { setSync(e.code === 'network' ? 'offline' : 'error'); }
+}
+/** Владелец аккаунта — участник бюро: им подписываются сообщения и на него можно назначать карточки. */
+function ensureMe() {
+  if (!session) return;
+  const id = `u-${session.user.id}`, nick = session.nick;
+  let p = S.people.find((x) => x.id === id);
+  if (!p) { p = { id, name: nick, title: 'участник', initials: nick.slice(0, 2).toUpperCase() }; S.people.push(p); }
+  S.meId = id;
+}
+async function signIn(nick, password) {
+  const n = normNick(nick);
+  const t = await sb('/auth/v1/token?grant_type=password', { method: 'POST', auth: false, body: { email: n + NICK_DOMAIN, password } });
+  const guest = clone(S);
+  setSession(t, n);
+  S = load();
+  // первый вход на этом устройстве: если в аккаунте пусто, pull() перенесёт туда текущие данные
+  if (!readRec(localKey())) { S = guest; rec = { changedAt: 0, syncedAt: '' }; }
+  ui.auth = null; store.del('regime-guest');
+  ensureMe(); persist(); render(); await pull();
+}
+async function signUp(nick, password) {
+  await sb('/rest/v1/rpc/register', { method: 'POST', auth: false, body: { p_nick: normNick(nick), p_password: password } });
+  await signIn(nick, password);
+}
+function signedOut(msg) {
+  clearTimeout(pushTimer); pushTimer = 0; setSession(null); sync = 'idle';
+  S = load(); ui.auth = 'login'; go('#/', true); if (msg) toast(msg);
+}
+async function signOut() {
+  flush(); await pushing?.catch(() => {});
+  sb('/auth/v1/logout', { method: 'POST' }).catch(() => {});
+  signedOut('Вы вышли из аккаунта');
+}
 
 const boardById = (id) => S.boards.find((b) => b.id === id);
 const person = (id) => S.people.find((p) => p.id === id);
@@ -653,7 +792,7 @@ function render() {
 /** Показать настоящую причину сбоя (во встроенном окне консоль видит лишь «Script error.»). */
 function report(err) {
   const msg = err && (err.message || err.reason?.message || String(err.reason || err));
-  console.error('[Контур]', err?.error || err?.reason || err);
+  console.error('[regime]', err?.error || err?.reason || err);
   try { toast(`Ошибка: ${msg}`); } catch { /* ignore */ }
 }
 addEventListener('error', (e) => report(e.error || e));
@@ -661,7 +800,8 @@ addEventListener('unhandledrejection', (e) => report(e.reason || e));
 function renderUnsafe() {
   const focus = grabFocus(), scroll = grabScroll($app);
   const r = route();
-  if (r.home) { ctx = null; $app.innerHTML = topBar() + homePage(); document.title = 'Контур'; }
+  if (ui.auth) { ctx = null; $app.innerHTML = authPage(); document.title = 'Вход · regime'; }
+  else if (r.home) { ctx = null; $app.innerHTML = topBar() + homePage(); document.title = 'regime'; }
   else {
     if (ui.boardId !== r.boardId) resetBoardUi(r.boardId);
     const b = boardById(r.boardId);
@@ -669,7 +809,7 @@ function renderUnsafe() {
     else {
       ctx = { b, view: r.view, cardId: r.cardId };
       $app.innerHTML = topBar() + boardPage();
-      document.title = `${b.title} · Контур`;
+      document.title = `${b.title} · regime`;
     }
   }
   putScroll($app, scroll); putFocus(focus); drawMap();
@@ -723,11 +863,35 @@ function toast(msg, ms = /^Ошибка/.test(msg) ? 8000 : 2600) {
 /* ═════════════ Shell ═════════════ */
 function topBar() {
   return `<header class="top"><div class="top-in glass">
-    <a class="brand" href="#/" aria-label="Контур — все доски"><span class="brand-mark">${icon('kanban', 17)}</span><span>Контур</span></a>
+    <a class="brand" href="#/" aria-label="regime — все доски"><span class="brand-mark">${icon('kanban', 17)}</span><span>regime</span></a>
     <nav class="seg" aria-label="Пространство">${SPACES.map(([id, n]) =>
       `<button type="button" data-act="space" data-id="${id}" aria-pressed="${S.space === id}">${n}</button>`).join('')}</nav>
     <div class="meter" id="meter">${meterHTML()}</div>
+    ${acctHTML()}
   </div></header>`;
+}
+const SYNC_TXT = { idle: '', saving: 'сохраняется…', ok: 'сохранено в аккаунте', offline: 'нет связи — сохранено на устройстве', error: 'ошибка синхронизации' };
+function acctHTML() {
+  if (!session) return `<button class="btn sm acct-in" id="acct" type="button" data-act="login">Войти</button>`;
+  const n = session.nick;
+  return `<button class="acct" id="acct" type="button" data-act="account" title="@${esc(n)}${SYNC_TXT[sync] ? ' · ' + SYNC_TXT[sync] : ''}" aria-label="Аккаунт @${esc(n)}">
+    <span class="ava" style="--h:${hue('u-' + session.user.id)}">${esc(n.slice(0, 2).toUpperCase())}</span><i class="sync ${sync}"></i></button>`;
+}
+function authPage() {
+  const up = ui.auth === 'signup', a = ui.authForm;
+  return `<main class="auth"><form class="auth-card glass" data-form="auth" novalidate>
+    <div class="auth-brand"><span class="brand-mark">${icon('kanban', 20)}</span><b>regime</b></div>
+    <p class="muted small" style="text-align:center;margin-top:-6px">Доски, решения и файлы бюро</p>
+    <div class="seg auth-seg" role="tablist">${[['login', 'Вход'], ['signup', 'Регистрация']].map(([id, n]) =>
+      `<button type="button" role="tab" data-act="auth-tab" data-id="${id}" aria-selected="${ui.auth === id}">${n}</button>`).join('')}</div>
+    <label class="lbl">Ник<input class="field" id="au-nick" name="nick" value="${esc(a.nick)}" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="25" placeholder="например, mars" required></label>
+    <label class="lbl">Пароль<input class="field" id="au-pw" name="pw" type="password" autocomplete="${up ? 'new-password' : 'current-password'}" maxlength="72" placeholder="${up ? 'не короче 8 символов' : ''}" required></label>
+    ${up ? `<label class="lbl">Пароль ещё раз<input class="field" id="au-pw2" name="pw2" type="password" autocomplete="new-password" maxlength="72" required></label>
+    <p class="xs muted">Ник: латиница, цифры, точка, _ или -. Почта не нужна — но и восстановить пароль без неё нельзя, запишите его.</p>` : ''}
+    ${a.err ? `<p class="auth-err" role="alert">${esc(a.err)}</p>` : ''}
+    <button class="btn primary" type="submit" ${a.busy ? 'disabled' : ''}>${a.busy ? 'Подождите…' : up ? 'Создать аккаунт' : 'Войти'}</button>
+    <button class="btn ghost sm" type="button" data-act="guest">Работать без входа — только на этом устройстве</button>
+  </form></main>`;
 }
 function meterHTML() {
   const sp = ctx ? ctx.b.space : S.space;
@@ -745,7 +909,7 @@ function homePage() {
   const team = S.space === 'team';
   return `<main class="page">
     <section class="hero">
-      <p class="eyebrow">${team ? 'Бюро «Контур». Доски, решения и файлы.' : 'Личные заметки. Не смешиваются с бюро.'}</p>
+      <p class="eyebrow">${team ? 'Бюро. Доски, решения и файлы.' : 'Личные заметки. Не смешиваются с бюро.'}</p>
       <h1 class="h1">${team ? 'Доски бюро' : 'Второй слой'}</h1>
       <label class="search glass">${icon('search', 20)}<span class="sr">Поиск</span>
         <input id="home-q" data-in="home-q" type="search" value="${esc(ui.q)}" placeholder="Поиск по доскам и карточкам" autocomplete="off" enterkeyhint="search"></label>
@@ -1260,9 +1424,10 @@ async function ask(q) {
   const sources = b.cards.filter((c) => !c.hidden).map((c) => ({ id: c.id, title: c.title, excerpt: excerpt(b, c) }));
   a.busy = true; refresh('side');
   try {
-    // Подключение модели: window.KONTUR_AI = async ({question, today, sources}) => ({ok:true, text})
-    const res = typeof window.KONTUR_AI === 'function'
-      ? await window.KONTUR_AI({ question: q.slice(0, 400), today: iso(), sources })
+    // Подключение модели: window.REGIME_AI = async ({question, today, sources}) => ({ok:true, text})
+    const aiFn = window.REGIME_AI || window.KONTUR_AI;
+    const res = typeof aiFn === 'function'
+      ? await aiFn({ question: q.slice(0, 400), today: iso(), sources })
       : { ok: false, error: 'unavailable' };
     if (!res || !res.ok) { a.error = AI_ERR[res?.error] ?? AI_ERR.provider; a.found = localFind(q, b); }
     else if (!String(res.text || '').trim()) a.error = AI_ERR.empty;
@@ -1338,7 +1503,7 @@ const setView = (v, c = ctx.cardId) => go(href(ctx.b.id, v, c), true);
 const openCard = (id) => setView(ctx.view, id);
 function exportJSON() {
   const b = ctx.b, url = URL.createObjectURL(new Blob([JSON.stringify(b, null, 2)], { type: 'application/json' }));
-  const a = Object.assign(document.createElement('a'), { href: url, download: `${b.title || 'kontur'}.json` });
+  const a = Object.assign(document.createElement('a'), { href: url, download: `${b.title || 'regime'}.json` });
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 function newCard(colId) {
@@ -1348,10 +1513,14 @@ function newCard(colId) {
 }
 
 const CLICK = {
+  'auth-tab': (el) => { ui.auth = el.dataset.id; ui.authForm.nick = document.getElementById('au-nick')?.value ?? ui.authForm.nick; ui.authForm.err = ''; render(); },
+  guest: () => { store.set('regime-guest', '1'); ui.auth = null; render(); },
+  login: () => { ui.auth = 'login'; render(); },
+  account: async () => { if (await confirmBox(`Вы вошли как @${session.nick}. ${SYNC_TXT[sync] ? 'Статус: ' + SYNC_TXT[sync] + '. ' : ''}Выйти из аккаунта?`, 'Выйти')) signOut(); },
   space: (el) => { commit(() => A.setSpace(el.dataset.id)); if (!route().home) go('#/'); },
   'new-kind': (el) => { ui.newKind = el.dataset.id; const t = document.getElementById('nb-title')?.value; refresh('home-body'); const i = document.getElementById('nb-title'); if (i) { i.value = t; } },
   'restore-board': (el) => commit(() => A.archiveBoard(boardById(el.dataset.id), false)),
-  'reset-demo': async () => { if (await confirmBox('Вернуть пример бюро? Все изменения будут заменены демо-данными.')) { commit(() => A.reset()); toast('Пример бюро восстановлен'); } },
+  'reset-demo': async () => { if (await confirmBox('Вернуть пример бюро? Все изменения будут заменены демо-данными.')) { commit(() => { A.reset(); ensureMe(); }); toast('Пример бюро восстановлен'); } },
   view: (el) => setView(el.dataset.id),
   'open-card': (el) => openCard(el.dataset.id),
   'close-card': () => setView(ctx.view, ''),
@@ -1390,6 +1559,19 @@ const CLICK = {
   'remove-card': async () => { const c = curCard(); if (await confirmBox(`Убрать карточку «${c.title}» с доски?`)) { commit(() => A.removeCard(ctx.b, c.id)); setView(ctx.view, ''); toast('Карточка убрана'); } },
 };
 const SUBMIT = {
+  auth: async (f) => {
+    const a = ui.authForm, up = ui.auth === 'signup'; if (a.busy) return;
+    a.nick = f.nick.value; a.err = '';
+    const n = normNick(f.nick.value), pw = f.pw.value;
+    if (!/^[a-z0-9_.-]{3,24}$/.test(n)) a.err = AUTH_ERR.bad_nick;
+    else if (up && (pw.length < 8 || pw.length > 72)) a.err = AUTH_ERR.bad_password;
+    else if (!pw) a.err = 'Введите пароль';
+    else if (up && pw !== f.pw2.value) a.err = 'Пароли не совпадают';
+    if (a.err) { render(); return; }
+    a.busy = true; render();
+    try { await (up ? signUp : signIn)(n, pw); a.busy = false; ui.authForm = { nick: '', err: '', busy: false }; toast(up ? `Аккаунт @${n} создан` : `Добро пожаловать, @${n}`); }
+    catch (e) { a.busy = false; a.err = e.message; if (ui.auth) { render(); document.getElementById('au-pw')?.focus(); } }
+  },
   'new-board': (f) => { const id = commit(() => A.addBoard(f.title.value, ui.newKind)); go(href(id)); },
   'add-column': (f) => commit(() => A.addColumn(ctx.b, f.title.value), 'view'),
   'add-check': (f) => commit(() => { A.addCheck(curCard(), f.v.value); touch(ctx.b); }),
@@ -1404,12 +1586,24 @@ document.addEventListener('click', (e) => {
   if (Date.now() - lastDragEnd < 80) { e.preventDefault(); e.stopPropagation(); return; }
   const a = e.target.closest('a[href^="#"]');
   if (a && !e.metaKey && !e.ctrlKey && !e.shiftKey) { e.preventDefault(); go(a.getAttribute('href')); return; }
+  // Отправку форм ведём сами: в песочнице без allow-forms браузер её блокирует
+  const sub = e.target.closest('button[type=submit]');
+  if (sub && sub.form?.dataset.form) { e.preventDefault(); if (!sub.disabled) runSubmit(sub.form); return; }
   const el = e.target.closest('[data-act]');
   if (el && !el.disabled && CLICK[el.dataset.act]) CLICK[el.dataset.act](el, e);
 }, true);
+function runSubmit(f) {
+  if (!f.noValidate && !f.checkValidity()) { f.reportValidity(); return; }
+  SUBMIT[f.dataset.form]?.(f);
+}
 document.addEventListener('submit', (e) => {
   const f = e.target.closest('[data-form]'); if (!f) return;
-  e.preventDefault(); SUBMIT[f.dataset.form]?.(f);
+  e.preventDefault(); runSubmit(f);
+});
+document.addEventListener('keydown', (e) => { // Enter в форме без кнопки отправки
+  const t = e.target;
+  if (e.key !== 'Enter' || e.isComposing || t.tagName !== 'INPUT' || !t.form?.dataset.form || t.form.querySelector('button[type=submit]')) return;
+  e.preventDefault(); runSubmit(t.form);
 });
 let viewTimer = 0;
 document.addEventListener('input', (e) => {
@@ -1528,7 +1722,11 @@ function endDrag(cancel) {
   }
 }
 
+ui.authForm = { nick: '', err: '', busy: false };
+ui.auth = session || store.get('regime-guest') ? null : 'login';
+if (session) ensureMe();
 render();
+if (session) pull();
 </script>
 </body>
 </html>
